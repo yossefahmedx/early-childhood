@@ -188,7 +188,7 @@
       root.innerHTML = '<div class="wrap narrow">' + head(dots()) +
         '<div class="qcard"><div class="q-head"><p class="q-text">' + esc(q.q) + '</p>' +
         '<button class="starbtn" id="starBtn" title="علّمه للمراجعة">' + (starMap()[qkey(item.subj, item.bank, q)] ? '★' : '☆') + '</button></div>' +
-        '<div class="opts two">' + opts + '</div>' + why +
+        '<div class="opts">' + opts + '</div>' + why +
         '<div class="cta-line"><button class="btn" id="nextBtn">' + (st.i === list.length - 1 ? 'النتيجة' : 'التالي') + '</button>' +
         '<span class="hint">' + (opt.mode === 'exam' ? 'تقدر ترجع لأي سؤال من الأرقام فوق' : esc(item.subjTitle)) + '</span></div></div></div>';
       window.scrollTo(0, 0);
