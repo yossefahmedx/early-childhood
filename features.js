@@ -464,11 +464,27 @@
   };
 
   /* ---------- 7) امتحان تجريبي ---------- */
-  routes.mock = function () {
-    var all = allQ(); E.shuffle(all);
-    var list = all.slice(0, 20);
-    if (!list.length) return;
-    runQuiz(list, { title: 'امتحان تجريبي — 20 سؤال', kicker: 'امتحان بالوقت', mode: 'exam', secs: 20 * 45, back: '#/' });
+  routes.mock = function (parts) {
+    var all = allQ();
+    var n = parts && parts[0] ? (parts[0] === 'all' ? all.length : parseInt(parts[0], 10) || 0) : 0;
+    if (n) {
+      E.shuffle(all);
+      var list = all.slice(0, n);
+      if (!list.length) return;
+      runQuiz(list, { title: 'امتحان تجريبي — ' + list.length + ' سؤال', kicker: 'امتحان بالوقت', mode: 'exam', secs: list.length * 45, back: '#/mock' });
+      return;
+    }
+    app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['كل المواد', '#/'], ['امتحان بالوقت']]) +
+      '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">امتحان بالوقت — كل المواد</h1>' +
+      '<p class="lead">أسئلة مختلطة من كل المواد بالتساوي تقريبًا، من غير ما تعرف إجابتك صح ولا غلط غير في الآخر زي الامتحان الحقيقي. اختار عدد الأسئلة والزمن لكل سؤال.</p></section>' +
+      '<h3 style="margin-top:16px">عدد الأسئلة</h3>' +
+      '<div class="size-row">' +
+      '<a class="btn ghost" href="#/mock/10">10 سؤال</a>' +
+      '<a class="btn ghost" href="#/mock/20">20 سؤال</a>' +
+      '<a class="btn ghost" href="#/mock/40">40 سؤال</a>' +
+      '<a class="btn ghost" href="#/mock/all">الكل (' + all.length + ')</a>' +
+      '</div>' +
+      '<p class="note">لِسّه ما عملتش امتحان تجريبي، هتوصلك النتيجة هنا على جهازك.</p>');
   };
 
   /* ---------- 8) وضع يوم الامتحان ---------- */
