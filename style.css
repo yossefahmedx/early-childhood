@@ -359,3 +359,6 @@ html{scroll-padding-top:74px}
 
 .card-tag{min-height:2.9em}
 @media (max-width:640px){.card-tag{min-height:0}}
+
+.sc-d .sc-num{font-size:10.5px;color:var(--mute);line-height:1.2;font-variant-numeric:tabular-nums}
+.sc-d.now .sc-num{color:var(--accent);font-weight:700}

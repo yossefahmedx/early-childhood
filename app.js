@@ -207,7 +207,8 @@
     for (var i = 6; i >= 0; i--) {
       var d = new Date(Date.now() - i * 86400000), k = dayKey(d);
       var on = (act[k] || 0) > 0 || (i === 0 && today);
-      dots += '<div class="sc-d' + (on ? ' on' : '') + (i === 0 ? ' now' : '') + '"><i></i><small>' + (i === 0 ? 'النهارده' : letters[d.getDay()]) + '</small></div>';
+      dots += '<div class="sc-d' + (on ? ' on' : '') + (i === 0 ? ' now' : '') + '"><i></i><small>' + (i === 0 ? 'النهارده' : letters[d.getDay()]) + '</small>' +
+        '<small class="sc-num">' + d.getDate() + '/' + (d.getMonth() + 1) + '</small></div>';
     }
     var msg = today ? (n >= 2 ? 'ممتاز! كمّل بكرة عشان السلسلة متقطعش.' : 'بدأت سلسلتك النهارده. كمّل بكرة.')
       : n > 0 ? 'لسه محلتش النهارده. حل سؤال واحد عشان متفقدش سلسلة ' + n + (n === 1 ? ' يوم.' : ' أيام.')
