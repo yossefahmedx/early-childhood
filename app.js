@@ -59,7 +59,8 @@
 
   /* ---------- header (term1 topbar) ---------- */
   var LOGO = '<svg class="logo" viewBox="0 0 512 512" width="34" height="34" aria-hidden="true">' +
-    '<rect width="512" height="512" rx="112" fill="var(--accent)"/>' +
+    '<rect width="512" height="512" rx="112" fill="#4f46e5"/>' +
+    '<rect x="6" y="6" width="500" height="500" rx="107" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="8"/>' +
     '<path d="M256 168l150 54-150 54-150-54z" fill="#fff"/>' +
     '<path d="M176 244v52c0 26 36 44 80 44s80-18 80-44v-52l-80 29z" fill="#fff" fill-opacity=".92"/>' +
     '<path d="M406 222v86" stroke="#fff" stroke-width="14" stroke-linecap="round"/>' +
@@ -95,13 +96,22 @@
   }
 
   /* ---------- about / developer ---------- */
+  var ICO = {
+    web: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>',
+    app: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 5.5h3"/><circle cx="12" cy="18" r="1"/></svg>',
+    code: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></svg>',
+    design: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.5-1.6-1.8-1.6-3.1 0-1 .8-1.7 1.9-1.7H16a5 5 0 0 0 5-5C21 5.6 17 3 12 3z"/><circle cx="8" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.8" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    cube: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7z"/><path d="M3.5 7 12 11.3 20.5 7M12 11.3v9.9"/></svg>',
+    video: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.4"/><path d="M15.5 10.5 21 8v8l-5.5-2.5z"/></svg>'
+  };
+
   var SVC = [
-    { t: 'مواقع', d: 'مواقع سريعة وآمنة بتصميم نظيف يناسب الموبايل.' },
-    { t: 'تطبيقات', d: 'تطبيقات عملية بتجربة استخدام بسيطة.' },
-    { t: 'برمجيات', d: 'برامج وأنظمة مفصّلة على احتياج كل مشروع.' },
-    { t: 'تصميم جرافيك', d: 'هويات بصرية وتصميمات تعبّر عن العلامة.' },
-    { t: 'تصميم 3D', d: 'نماذج ومشاهد ثلاثية الأبعاد.' },
-    { t: 'مونتاج فيديو', d: 'مونتاج احترافي بإيقاع وجودة مناسبين.' }
+    { t: 'مواقع', i: 'web', d: 'مواقع سريعة وآمنة بتصميم نظيف يناسب الموبايل.' },
+    { t: 'تطبيقات', i: 'app', d: 'تطبيقات عملية بتجربة استخدام بسيطة.' },
+    { t: 'برمجيات', i: 'code', d: 'برامج وأنظمة مفصّلة على احتياج كل مشروع.' },
+    { t: 'تصميم جرافيك', i: 'design', d: 'هويات بصرية وتصميمات تعبّر عن العلامة.' },
+    { t: 'تصميم 3D', i: 'cube', d: 'نماذج ومشاهد ثلاثية الأبعاد.' },
+    { t: 'مونتاج فيديو', i: 'video', d: 'مونتاج احترافي بإيقاع وجودة مناسبين.' }
   ];
   var MARK = '<svg viewBox="0 0 512 512" width="52" height="52" aria-hidden="true">' +
     '<path d="M256 168l150 54-150 54-150-54z" fill="#fff"/>' +
@@ -111,7 +121,7 @@
 
   function renderAbout() {
     var svc = SVC.map(function (x) {
-      return '<div class="svc"><span class="svc-ico">' + x.t.slice(0, 2) + '</span><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
+      return '<div class="svc"><span class="svc-ico" aria-hidden="true">' + (ICO[x.i] || '') + '</span><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
     }).join('');
     app.innerHTML = header() +
       '<div class="app-shell"><main><div class="wrap">' +

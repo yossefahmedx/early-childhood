@@ -347,3 +347,12 @@ mark{background:color-mix(in srgb,#eab308 45%,transparent);color:inherit;border-
 .arch-s{font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
 .arch-s.ok{color:var(--ok)}
 .arch-s.no{color:var(--bad)}
+
+html{scroll-padding-top:74px}
+.sec-title,.sec-h,.sec-title h2,.contact h2,.about h2,.about h1,h1,h2,h3{scroll-margin-top:74px}
+.logo{background:#4f46e5}
+[data-theme=dark] .logo{background:#4f46e5}
+.svc-ico svg{width:20px;height:20px}
+
+.topbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 0 var(--line),0 6px 14px rgba(20,20,30,.04)}
+[data-theme=dark] .topbar{box-shadow:0 1px 0 var(--line),0 6px 14px rgba(0,0,0,.35)}
