@@ -1,4 +1,4 @@
-const CACHE = 'ecd-v4';
+const CACHE = 'ecd-v5';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'features.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon.svg', 'apple-touch-icon.png', 'maskable-512.png',
