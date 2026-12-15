@@ -188,7 +188,7 @@
       var why = marked && q.why ? '<div class="why"><b>ليه:</b> ' + esc(q.why) + '</div>' : '';
       root.innerHTML = '<div class="wrap narrow">' + head(opt.mode === 'exam' ? dots() : '<div class="bar"><i style="width:' + Math.round(st.i / list.length * 100) + '%"></i></div>') +
         '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + list.length + ' · ' + esc(item.subjTitle) + '</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p>' + opts + why +
+        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' + why +
         '<div class="qfoot"><button class="btn ghost" id="starBtn">' + (starMap()[qkey(item.subj, item.bank, q)] ? '★ في المراجعة' : '☆ علّمه للمراجعة') + '</button>' +
         '<button class="btn" id="nextBtn">' + (st.i === list.length - 1 ? 'النتيجة' : 'التالي') + '</button></div></div></div>';
       window.scrollTo(0, 0);
