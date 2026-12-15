@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 225" width="300" height="225" role="img" aria-label="رسمة طالب بيذاكر">
+  <circle cx="150" cy="112" r="96" fill="#e9e7fd"/>
+  <circle cx="150" cy="112" r="96" fill="none" stroke="#d9d6fb" stroke-width="2"/>
+  <circle cx="62" cy="52" r="5" fill="#c7c2fa"/>
+  <circle cx="238" cy="170" r="4" fill="#c7c2fa"/>
+  <path d="M232 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#a5a0f5"/>
+  <path d="M66 148l2.5 6.5L75 157l-6.5 2.5L66 166l-2.5-6.5L57 157l6.5-2.5z" fill="#a5a0f5"/>
+  <circle cx="219" cy="47" r="17" fill="#4f46e5"/>
+  <path d="M211 47l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="96" y="150" width="112" height="8" rx="4" fill="#4f46e5"/>
+  <rect x="104" y="158" width="8" height="26" rx="3" fill="#3b34c9"/>
+  <rect x="192" y="158" width="8" height="26" rx="3" fill="#3b34c9"/>
+  <rect x="118" y="120" width="34" height="30" rx="4" fill="#7c6cf0"/>
+  <rect x="112" y="112" width="46" height="10" rx="4" fill="#a79ef7"/>
+  <rect x="160" y="132" width="40" height="18" rx="4" fill="#d9d6fb"/>
+  <rect x="160" y="128" width="40" height="6" rx="3" fill="#b9b3f8"/>
+  <path d="M132 66c0-16 12-27 26-27s26 11 26 27c0 6-1 11-3 15h-46c-2-4-3-9-3-15z" fill="#2b2b45"/>
+  <circle cx="158" cy="72" r="19" fill="#f3c7a6"/>
+  <path d="M139 66c2-14 10-21 19-21s17 7 19 21c-6-6-13-8-19-8s-13 2-19 8z" fill="#2b2b45"/>
+  <circle cx="151" cy="73" r="2.2" fill="#2b2b45"/>
+  <circle cx="166" cy="73" r="2.2" fill="#2b2b45"/>
+  <path d="M153 82c3 2.5 7 2.5 10 0" fill="none" stroke="#2b2b45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M126 108c4-16 16-26 32-26s28 10 32 26z" fill="#4f46e5"/>
+  <path d="M158 82v26" stroke="#3b34c9" stroke-width="2"/>
+  <rect x="200" y="112" width="16" height="38" rx="4" fill="#7c6cf0"/>
+  <rect x="196" y="108" width="24" height="8" rx="4" fill="#a79ef7"/>
+  <path d="M212 116h10v18a5 5 0 0 1-10 0z" fill="#fff" stroke="#d9d6fb" stroke-width="2"/>
+</svg>

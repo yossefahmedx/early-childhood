@@ -133,12 +133,42 @@
 
   /* ---------- home (term1 layout) ---------- */
   function toolLinks() {
-    var t = [['#/daily', '10 أسئلة اليوم'], ['#/mock', 'امتحان تجريبي'], ['#/flash', 'فلاش كارد'],
+    var t = [['#/mock', 'امتحان تجريبي'], ['#/flash', 'فلاش كارد'],
       ['#/wrong', 'أخطائي'], ['#/hard', 'الأسئلة الصعبة'], ['#/weak', 'تحليل نقاط ضعفك'],
       ['#/stats', 'إحصائيات المذاكرة'], ['#/examday', 'وضع يوم الامتحان'], ['#/install', 'ثبّت كتطبيق']];
-    return '<section class="home-tools"><div class="tgrid">' + t.map(function (x) {
-      return '<a href="' + x[0] + '">' + x[1] + '</a>';
-    }).join('') + '</div></section>';
+    var total = 0, done = 0;
+    S.forEach(function (s) {
+      var c = content(s.id); if (!c) return;
+      total += countQ(c);
+      (c.banks || []).forEach(function (b) {
+        var best = LS.get('ecd.best.' + s.id + '.' + b.id, null);
+        if (best && best.total) done += best.total;
+      });
+    });
+    if (done > total) done = total;
+    var left = total - done;
+    var ex = LS.get('ecd.examdate', '');
+    var dnum = null;
+    if (ex) {
+      var d = Math.ceil((new Date(ex + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+      if (d >= 0) dnum = d;
+    }
+    var daysLong = dnum === null ? '' : 'باقي <strong>' + dnum + '</strong> يوم على بداية الامتحانات';
+    var daysShort = dnum === null ? '' : 'باقي ' + dnum + ' يوم';
+    var FLAME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 4.2 5.5 9.5a5.5 5.5 0 0 1-11 0c0-1.8.8-3.4 1.6-4.5.3 1 .9 2 2 2.5C9.6 8 10.5 5 12 3z"></path></svg>';
+    var CAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
+    var plan = '<a class="plan" href="#/daily"><div class="plan-top"><strong>خطتك النهارده: ' +
+      (left || total) + ' سؤال جديد</strong>' + (daysShort ? '<span class="plan-days">' + daysShort + '</span>' : '') + '</div>' +
+      '<div class="hprog-bar"><i style="width:' + (total ? Math.round(done / total * 100) : 0) + '%"></i></div>' +
+      '<div class="plan-sub">خلّصت ' + done + ' من ' + total + ' سؤال' + (daysShort ? ' · كل ما تحل أكتر الخطة بتتظبط لوحدها' : ' · حدد تاريخ الامتحان تحت عشان تشوف الباقي') + '</div></a>';
+    return '<section class="home-tools">' +
+      '<a class="tool" href="#/daily">' + FLAME + ' 10 أسئلة اليوم</a>' +
+      '<span class="countbox">' + CAL + '<span>' + (daysLong || 'حدد بداية الامتحانات') + '</span>' +
+      '<input type="date" id="examdate" aria-label="بداية الامتحانات" title="بداية الامتحانات" value="' + ex + '"></span>' +
+      plan +
+      '<div class="tgrid">' + t.map(function (x) {
+        return '<a href="' + x[0] + '">' + x[1] + '</a>';
+      }).join('') + '</div></section>';
   }
 
   function renderHome() {
@@ -172,7 +202,7 @@
       '<p class="kicker">مجاني · من غير تسجيل · يشتغل على الموبايل</p>' +
       '<h1>ملخصات وأسئلة الترم الأول</h1>' +
       '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة الأولى.</p>' +
-      resume + '</div></header>' +
+      resume + '</div><img class="hero-art" src="hero-art.svg" alt="رسمة طالب بيذاكر" width="300" height="225" loading="lazy"></header>' +
       toolLinks() +
       '<section class="gsearch"><div class="search"><input id="gq" type="search" placeholder="ابحث في الفصول والتعريفات والأسئلة…" aria-label="بحث" /></div></section>' +
       '<section class="grid">' + cards + '</section>' +
@@ -189,6 +219,8 @@
       '</ol><p class="note">الموقع مجاني بالكامل، ومحتاجش تسجيل ولا حساب.</p></section>' +
       '</div></main></div>';
     window.scrollTo(0, 0);
+    var di = document.getElementById('examdate');
+    if (di) di.onchange = function () { LS.set('ecd.examdate', di.value); renderHome(); };
     var gi = document.getElementById('gq');
     if (gi) gi.onkeydown = function (e) {
       if (e.key === 'Enter' && gi.value.trim()) location.hash = '#/search/' + encodeURIComponent(gi.value.trim());
