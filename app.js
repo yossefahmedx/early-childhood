@@ -1,0 +1,434 @@
+/* ===== app.js — router + renderers ===== */
+(function () {
+  var S = window.SUBJECTS || [];
+  var CONTENT = window.CONTENT = window.CONTENT || {};
+  var app = document.getElementById('app');
+  var LS = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- theme ---------- */
+  var theme = LS.get('ecd.theme', null);
+  if (!theme) theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var v = t.getAttribute('data-theme-set');
+    if (!v) return;
+    applyTheme(v);
+  });
+
+  function themeSeg() {
+    var t = document.documentElement.getAttribute('data-theme');
+    return '<span class="seg" role="group" aria-label="الوضع الليلي والنهاري">' +
+      '<button type="button" data-theme-set="light" class="' + (t === 'dark' ? '' : 'on') + '">نهاري</button>' +
+      '<button type="button" data-theme-set="dark" class="' + (t === 'dark' ? 'on' : '') + '">ليلي</button></span>';
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    LS.set('ecd.theme', t);
+    var bs = document.querySelectorAll('[data-theme-set]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].className = (bs[i].getAttribute('data-theme-set') === t) ? 'on' : '';
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function subj_(id) { for (var i = 0; i < S.length; i++) if (S[i].id === id) return S[i]; return null; }
+  function content(id) { return CONTENT[id] || null; }
+  function load(id, done) {
+    if (CONTENT[id]) return done();
+    var s = subj_(id); if (!s) return done();
+    var sc = document.createElement('script');
+    sc.src = 'data/' + s.file;
+    sc.onload = function () { done(); };
+    sc.onerror = function () { done(); };
+    document.head.appendChild(sc);
+  }
+  function countQ(c) { var n = 0; (c.banks || []).forEach(function (b) { n += (b.questions || []).length; }); return n; }
+  function totalQ() { var n = 0; S.forEach(function (s) { var c = content(s.id); if (c) n += countQ(c); }); return n; }
+
+  /* ---------- header ---------- */
+  function header(right) {
+    return '<div class="top">' +
+      '<a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 512 512" width="22" height="22"><path d="M256 168l150 54-150 54-150-54z" fill="#fff"/><path d="M176 244v52c0 26 36 44 80 44s80-18 80-44v-52l-80 29z" fill="#fff" fill-opacity=".92"/><path d="M406 222v86" stroke="#fff" stroke-width="14" stroke-linecap="round"/><circle cx="406" cy="322" r="16" fill="#fff"/></svg></span>' +
+      '<span><span class="brand-t">مراجعة الترم الأول</span><br>' +
+      '<span class="brand-s">كلية الطفولة المبكرة</span></span></a>' +
+      '<span class="top-actions">' + (right || '') + '<a class="hdr-link" href="#/about">عن المطوّر</a>' + themeSeg() + '</span></div>';
+  }
+
+
+  /* ---------- about / developer ---------- */
+  var SVC = [
+    { t: 'مواقع', d: 'مواقع سريعة وآمنة بتصميم نظيف يناسب الموبايل.' },
+    { t: 'تطبيقات', d: 'تطبيقات عملية بتجربة استخدام بسيطة.' },
+    { t: 'برمجيات', d: 'برامج وأنظمة مفصّلة على احتياج كل مشروع.' },
+    { t: 'تصميم جرافيك', d: 'هويات بصرية وتصميمات تعبّر عن العلامة.' },
+    { t: 'تصميم 3D', d: 'نماذج ومشاهد ثلاثية الأبعاد.' },
+    { t: 'مونتاج فيديو', d: 'مونتاج احترافي بإيقاع وجودة مناسبين.' }
+  ];
+  var MARK = '<svg viewBox="0 0 512 512" width="52" height="52" aria-hidden="true">' +
+    '<path d="M256 168l150 54-150 54-150-54z" fill="#fff"/>' +
+    '<path d="M176 244v52c0 26 36 44 80 44s80-18 80-44v-52l-80 29z" fill="#fff" fill-opacity=".92"/>' +
+    '<path d="M406 222v86" stroke="#fff" stroke-width="14" stroke-linecap="round"/>' +
+    '<circle cx="406" cy="322" r="16" fill="#fff"/></svg>';
+
+  function renderAbout() {
+    var svc = SVC.map(function (x) {
+      return '<div class="svc"><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
+    }).join('');
+    app.innerHTML = '<div class="wrap">' + header() +
+      '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span><span>عن المطوّر</span></nav>' +
+      '<header class="about-hero">' +
+      '<span class="avatar">' + MARK + '</span>' +
+      '<div><p class="kicker">Syntax Development</p><h1>يوسف أحمد</h1>' +
+      '<p class="card-en">Youssef Ahmed</p></div>' +
+      '</header>' +
+      '<p class="lead">مطوّر وصانع محتوى رقمي. بصمّم وببرمج حلول عملية من الفكرة للتنفيذ، وهدفي تكون كل حاجة بسيطة وسريعة وآمنة. الموقع ده اتعمل لمساعدة طلبة كلية الطفولة المبكرة في مراجعة الترم الأول.</p>' +
+      '<section class="sec"><div class="sec-h"><h2>بعمل إيه؟</h2></div>' +
+      '<div class="svc-grid">' + svc + '</div></section>' +
+      '<section class="sec contact"><div class="sec-h"><h2>للتواصل</h2></div>' +
+      '<p class="lead">لو عندك سؤال أو ملاحظة، أو لقيت إجابة محتاجة تصحيح، كلمني على واتساب:</p>' +
+      '<div class="cta-row"><a class="btn wa" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.1-.2 0-.4.2-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>' +
+      '<span>تواصل على واتساب</span></a></div>' +
+      '<p class="contact-note"><bdi dir="ltr">01067121687</bdi> — واتساب فقط، لا مكالمات</p>' +
+      '</section>' +
+      '</div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    var cards = S.map(function (s, i) {
+      var c = content(s.id);
+      var chs = c ? (c.chapters || []).length : 0;
+      var qs = c ? countQ(c) : 0;
+      var chips = [];
+      if (chs) chips.push('<span class="chip">' + chs + ' فصل</span>');
+      if (qs) chips.push('<span class="chip">' + qs + ' سؤال</span>');
+      if (!c) chips.push('<span class="chip">قيد الإعداد</span>');
+      var links = c ? ('<a href="#/s/' + s.id + '">المذاكرة</a><a href="#/s/' + s.id + '/q">الأسئلة</a>') : '';
+      return '<div class="card">' +
+        '<div class="card-top">' +
+        '<span class="card-icon">' + (i + 1) + '</span>' +
+        '<div class="card-hd"><h3><a href="#/s/' + s.id + '">' + esc(s.title) + '</a></h3>' +
+        '<p class="card-en">' + esc(s.code || '') + '</p></div>' +
+        '</div>' +
+        '<p class="card-tag">' + esc(s.sub || '') + '</p>' +
+        '<div class="chips">' + chips.join('') + '</div>' +
+        (links ? '<div class="card-quiz">' + links + '</div>' : '') +
+        '</div>';
+    }).join('');
+    app.innerHTML = '<div class="wrap">' + header() +
+      '<section class="hero"><div class="hero-txt">' +
+      '<p class="kicker">مجاني · من غير تسجيل · يشتغل على الموبايل</p>' +
+      '<h1>ملخصات وأسئلة الترم الأول</h1>' +
+      '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة الأولى.</p>' +
+      '<div class="chips"><span class="chip">' + S.length + ' مواد</span><span class="chip">تصحيح فوري</span><span class="chip">تقدمك بيتحفظ على جهازك</span></div>' +
+      '</div></section>' +
+      '<div class="grid">' + cards + '</div>' +
+      (window.ECD && window.ECD.toolsGrid ? window.ECD.toolsGrid() : '') +
+      '<section class="sec"><div class="sec-h"><h2>إزاي تستخدمه</h2></div>' +
+      '<div class="panel"><ul>' +
+      '<li>افتح المادة من الكروت فوق.</li>' +
+      '<li>راجع الفصول من تبويب «المذاكرة» — تعريفات الفصل، بعدها الشرح والجداول، وفي الآخر «لازم تفتكرها» وأسئلة متوقعة.</li>' +
+      '<li>من تبويب «الأسئلة» تختار تدريب أو اختبار موقوت، والأسئلة بتيجي بترتيب عشوائي كل مرة.</li>' +
+      '<li>الغلط بيظهرلك الإجابة الصح ومعاها السبب، وأفضل نتيجة بتتحفظ على جهازك.</li>' +
+      '</ul></div></section>' +
+      '</div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- subject ---------- */
+  function renderSubject(id, tab) {
+    var s = subj_(id); if (!s) return notFound();
+    var c = content(id);
+    var body;
+    if (!c) {
+      body = '<div class="panel"><p>المادة دي لسه بتتجهز. ارجعلي بعد شوية.</p></div>';
+    } else if (tab === 'q') {
+      body = (c.banks || []).map(function (b) {
+        var best = LS.get('ecd.best.' + id + '.' + b.id, null);
+        return '<a class="chrow" href="#/s/' + id + '/q/' + b.id + '">' +
+          '<span class="ch-icon">' + (b.questions || []).length + '</span>' +
+          '<span class="ch-body"><h2>' + esc(b.title) + '</h2>' +
+          '<p>' + esc(b.desc || '') + (best ? ' · أفضل نتيجة: ' + best.score + '/' + best.total : '') + '</p></span>' +
+          '<span class="chev">‹</span></a>';
+      }).join('');
+    } else {
+      body = (c.chapters || []).map(function (ch, i) {
+        return '<a class="chrow" href="#/s/' + id + '/c/' + ch.id + '">' +
+          '<span class="ch-icon">' + (i + 1) + '</span>' +
+          '<span class="ch-body"><h2>' + esc(ch.title) + '</h2>' +
+          '<p>' + esc(ch.sub || '') + '</p></span>' +
+          '<span class="chev">‹</span></a>';
+      }).join('');
+    }
+    app.innerHTML = '<div class="wrap">' + header() +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span>/</span><span>' + esc(s.title) + '</span></div>' +
+      '<section class="hero"><div class="hero-txt">' +
+      '<p class="kicker">' + esc(s.code || 'مادة') + '</p>' +
+      '<h1>' + esc(s.title) + '</h1>' +
+      (c && c.intro ? '<p class="lead">' + esc(c.intro) + '</p>' : '<p class="lead">' + esc(s.sub || '') + '</p>') +
+      '</div></section>' +
+      '<div class="tabs">' +
+      '<a class="tab ' + (tab === 'q' ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
+      '<a class="tab ' + (tab === 'q' ? 'on' : '') + '" href="#/s/' + id + '/q">الأسئلة</a>' +
+      '</div>' + body + '</div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- chapter ---------- */
+  function renderChapter(id, chId) {
+    var s = subj_(id), c = content(id); if (!s || !c) return notFound();
+    var ch = null, idx = -1;
+    (c.chapters || []).forEach(function (x, i) { if (x.id === chId) { ch = x; idx = i; } });
+    if (!ch) return notFound();
+    var html = '';
+    if (ch.defs && ch.defs.length) {
+      html += '<h2>تعريفات الفصل</h2><div class="defs">' + ch.defs.map(function (d) {
+        return '<details class="def" open><summary>' + esc(d.t) + '</summary><p>' + esc(d.d) + '</p></details>';
+      }).join('') + '</div>';
+    }
+    (ch.sections || []).forEach(function (sec) {
+      if (sec.h) html += '<h2>' + esc(sec.h) + '</h2>';
+      if (sec.p) html += '<p>' + esc(sec.p) + '</p>';
+      if (sec.list) html += '<ul>' + sec.list.map(function (li) {
+        return '<li>' + (li.b ? '<b>' + esc(li.b) + '</b> ' : '') + esc(li.t || li) + '</li>';
+      }).join('') + '</ul>';
+      if (sec.table) html += '<table class="tbl"><thead><tr>' + sec.table.head.map(function (h) {
+        return '<th>' + esc(h) + '</th>';
+      }).join('') + '</tr></thead><tbody>' + sec.table.rows.map(function (r) {
+        return '<tr>' + r.map(function (cell) { return '<td>' + esc(cell) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+      if (sec.tip) html += '<div class="tip">' + esc(sec.tip) + '</div>';
+    });
+    if (ch.keys) html += '<div class="keybox"><h3>لازم تفتكرها</h3><ul>' + ch.keys.map(function (k) {
+      return '<li>' + esc(k) + '</li>';
+    }).join('') + '</ul></div>';
+    if (ch.exam) html += '<h2>أسئلة متوقعة</h2><ul>' + ch.exam.map(function (e) {
+      return '<li><b>' + esc(e.q) + '</b>' + (e.a ? '<br>' + esc(e.a) : '') + '</li>';
+    }).join('') + '</ul>';
+
+    var prev = idx > 0 ? c.chapters[idx - 1] : null;
+    var next = idx < c.chapters.length - 1 ? c.chapters[idx + 1] : null;
+    var nav = '<div class="qfoot">' +
+      (next ? '<a class="btn" href="#/s/' + id + '/c/' + next.id + '">الفصل اللي بعده ‹</a>' : '<span></span>') +
+      (prev ? '<a class="btn ghost" href="#/s/' + id + '/c/' + prev.id + '">› الفصل اللي قبله</a>' : '<span></span>') +
+      '</div>';
+
+    app.innerHTML = '<div class="wrap">' + header() +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span>/</span><a href="#/s/' + id + '">' + esc(s.title) + '</a><span>/</span><span>الفصل</span></div>' +
+      '<section class="hero"><div class="hero-txt"><p class="kicker">' + esc(s.title) + '</p>' +
+      '<h1>' + esc(ch.title) + '</h1>' + (ch.sub ? '<p class="lead">' + esc(ch.sub) + '</p>' : '') + '</div></section>' +
+      '<div class="article">' + html + nav + '</div></div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- quiz ---------- */
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  /* اختيار نظام الاختبار: تدريب أو اختبار موقوت */
+  function renderBank(id, bankId) {
+    var s = subj_(id), c = content(id); if (!s || !c) return notFound();
+    var bank = null;
+    (c.banks || []).forEach(function (b) { if (b.id === bankId) bank = b; });
+    if (!bank) return notFound();
+    var n = bank.questions.length;
+    var mins = Math.max(5, Math.round(n * 0.75));
+    var best = LS.get('ecd.best.' + id + '.' + bankId, null);
+    var last = LS.get('ecd.last.' + id + '.' + bankId, null);
+    app.innerHTML = '<div class="wrap narrow">' + header('<a class="back" href="#/s/' + id + '/q">رجوع</a>') +
+      '<section class="hero" style="padding:18px 0 4px"><p class="kicker">' + esc(s.title) + '</p>' +
+      '<h1 style="font-size:24px">' + esc(bank.title) + '</h1>' +
+      '<p class="lead">' + n + ' سؤال اختيار من متعدد' + (bank.desc ? ' · ' + esc(bank.desc) : '') + '</p>' +
+      (best ? '<div class="meta-row"><span class="pill">أفضل نتيجة: ' + best.score + '/' + best.total + '</span>' +
+        (last ? '<span class="pill">آخر محاولة: ' + last.score + '/' + last.total + '</span>' : '') + '</div>' : '') +
+      '</section>' +
+      '<div class="modes">' +
+      '<button class="mode" data-mode="exam"><b>اختبار موقوت</b><span>' + n + ' سؤال في ' + mins + ' دقيقة، التصحيح في الآخر زي الامتحان</span></button>' +
+      '<button class="mode" data-mode="practice"><b>تدريب</b><span>من غير وقت، والتصحيح فورًا بعد كل سؤال مع السبب</span></button>' +
+      '</div></div>';
+    window.scrollTo(0, 0);
+    Array.prototype.forEach.call(document.querySelectorAll('.mode'), function (b) {
+      b.onclick = function () { startQuiz(id, bank, b.getAttribute('data-mode'), mins); };
+    });
+  }
+
+  function startQuiz(id, bank, mode, mins) {
+    var s = subj_(id);
+    var qs = shuffle(bank.questions.map(function (q) { return q; }));
+    var st = { mode: mode, i: 0, pick: null, answers: {}, right: 0, wrong: 0, started: Date.now(), ends: Date.now() + mins * 60000, timer: null };
+    var root = document.getElementById('app');
+
+    function headerHtml(sub) {
+      return header('<a class="back" href="#/s/' + id + '/q">خروج</a>') +
+        '<div class="qz-top"><div><div class="kicker">' + esc(s.title) + '</div>' +
+        '<div class="qz-title">' + esc(bank.title) + ' — ' + (mode === 'exam' ? 'اختبار موقوت' : 'تدريب') + '</div></div>' +
+        (mode === 'exam' ? '<div class="timer" id="timer">' + fmtTime((st.ends - Date.now()) / 1000) + '</div>' : '') +
+        '</div>' + sub;
+    }
+    function dots() {
+      var out = '';
+      for (var k = 0; k < qs.length; k++) {
+        var cls = 'dot' + (k === st.i ? ' now' : '') + (st.answers[k] != null ? ' done' : '');
+        out += '<button class="' + cls + '" data-k="' + k + '">' + (k + 1) + '</button>';
+      }
+      return '<div class="dots">' + out + '</div>';
+    }
+
+    function drawPractice() {
+      var q = qs[st.i], picked = st.pick;
+      var opts = q.o.map(function (o, oi) {
+        var cls = 'opt';
+        if (picked !== null) { if (oi === q.a) cls += ' right'; else if (oi === picked) cls += ' wrong'; }
+        return '<button class="' + cls + '" ' + (picked !== null ? 'disabled' : '') + ' data-o="' + oi + '">' +
+          '<span class="on">' + (picked !== null && oi === q.a ? '✓' : picked !== null && oi === picked ? '✕' : (oi + 1)) + '</span>' +
+          '<span>' + esc(o) + '</span></button>';
+      }).join('');
+      var why = picked !== null && q.why ? '<div class="why"><b>ليه:</b> ' + esc(q.why) + '</div>' : '';
+      root.innerHTML = '<div class="wrap narrow">' + headerHtml('<div class="bar"><i style="width:' + Math.round(st.i / qs.length * 100) + '%"></i></div>') +
+        '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + '</div>' +
+        '<p class="qtext">' + esc(q.q) + '</p>' + opts + why +
+        '<div class="qfoot"><span class="qn">صح ' + st.right + ' · غلط ' + st.wrong + '</span>' +
+        (picked !== null ? '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'النتيجة' : 'السؤال اللي بعده') + '</button>' : '') +
+        '</div></div></div>';
+      window.scrollTo(0, 0);
+      Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          if (st.pick !== null) return;
+          st.pick = +b.getAttribute('data-o');
+          if (st.pick === q.a) st.right++; else st.wrong++;
+          drawPractice();
+        };
+      });
+      var nb = document.getElementById('nextBtn');
+      if (nb) nb.onclick = function () {
+        if (st.i === qs.length - 1) return finish();
+        st.i++; st.pick = null; drawPractice();
+      };
+    }
+
+    function drawExam() {
+      var q = qs[st.i], picked = st.answers[st.i];
+      var opts = q.o.map(function (o, oi) {
+        return '<button class="opt' + (picked === oi ? ' sel' : '') + '" data-o="' + oi + '">' +
+          '<span class="on">' + (oi + 1) + '</span><span>' + esc(o) + '</span></button>';
+      }).join('');
+      root.innerHTML = '<div class="wrap narrow">' + headerHtml(dots()) +
+        '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + ' · كل سؤال درجة</div>' +
+        '<p class="qtext">' + esc(q.q) + '</p>' + opts +
+        '<div class="qfoot"><button class="btn ghost" id="prevBtn"' + (st.i === 0 ? ' disabled' : '') + '>السابق</button>' +
+        '<span class="qn">متجاوب: ' + Object.keys(st.answers).length + ' من ' + qs.length + '</span>' +
+        '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'تسليم' : 'التالي') + '</button>' +
+        '</div></div></div>';
+      window.scrollTo(0, 0);
+      Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () { st.answers[st.i] = +b.getAttribute('data-o'); drawExam(); };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.dot'), function (b) {
+        b.onclick = function () { st.i = +b.getAttribute('data-k'); drawExam(); };
+      });
+      var pv = document.getElementById('prevBtn');
+      if (pv) pv.onclick = function () { if (st.i > 0) { st.i--; drawExam(); } };
+      document.getElementById('nextBtn').onclick = function () {
+        if (st.i === qs.length - 1) return finish();
+        st.i++; drawExam();
+      };
+    }
+
+    function tick() {
+      var el = document.getElementById('timer');
+      if (!el) return;
+      var left = (st.ends - Date.now()) / 1000;
+      el.textContent = fmtTime(left);
+      if (left <= 60) el.classList.add('low');
+      if (left <= 0) { clearInterval(st.timer); finish(); }
+    }
+
+    function finish() {
+      if (st.timer) clearInterval(st.timer);
+      var correct = 0;
+      qs.forEach(function (q, k) { if (st.answers[k] === q.a) correct++; });
+      var total = qs.length;
+      var pct = Math.round(correct / total * 100);
+      var used = Math.round((Date.now() - st.started) / 1000);
+      if (window.ECD && window.ECD.record) window.ECD.record(id, bank.id, qs, st.answers);
+      var key = 'ecd.best.' + id + '.' + bank.id;
+      var best = LS.get(key, null);
+      if (!best || correct > best.score) LS.set(key, { score: correct, total: total });
+      LS.set('ecd.last.' + id + '.' + bank.id, { score: correct, total: total });
+      var review = qs.map(function (q, k) {
+        var pick = st.answers[k];
+        var ok = pick === q.a;
+        return '<div class="rev ' + (ok ? 'ok' : 'no') + '"><div class="rev-q">' + (k + 1) + '. ' + esc(q.q) + '</div>' +
+          '<div class="rev-a">إجابتك: ' + (pick == null ? 'مش متجاوب' : esc(q.o[pick])) + (ok ? ' ✓' : ' ✕') + '</div>' +
+          (ok ? '' : '<div class="rev-a">الصح: ' + esc(q.o[q.a]) + '</div>' +
+            (q.why ? '<div class="rev-w">' + esc(q.why) + '</div>' : '')) + '</div>';
+      }).join('');
+      root.innerHTML = '<div class="wrap narrow">' + header('<a class="back" href="#/s/' + id + '/q">رجوع</a>') +
+        '<div class="qcard" style="margin-top:18px"><div class="score">' +
+        '<div class="big">' + correct + '<span class="of">/' + total + '</span></div>' +
+        '<div class="lbl">' + pct + '% · ' + (mode === 'exam' ? 'الوقت المستخدم ' + fmtTime(used) : 'وضع تدريب') + '</div>' +
+        '<div class="grade ' + (pct >= 80 ? 'g1' : pct >= 60 ? 'g2' : 'g3') + '">' +
+        (pct >= 90 ? 'ممتاز' : pct >= 80 ? 'جيد جدًا' : pct >= 70 ? 'جيد' : pct >= 60 ? 'مقبول' : 'محتاج مراجعة') + '</div>' +
+        '</div><div class="qfoot" style="justify-content:center;flex-wrap:wrap">' +
+        '<button class="btn" id="again">إعادة</button>' +
+        (window.ECD && window.ECD.share ? '<button class="btn ghost" id="shareBtn">شارك نتيجتك</button>' : '') +
+        '<a class="btn ghost" href="#/s/' + id + '/q">بنوك تانية</a>' +
+        '<a class="btn ghost" href="#/s/' + id + '">المذاكرة</a></div></div>' +
+        '<h2 class="rev-h">مراجعة الإجابات</h2>' + review + '</div>';
+      window.scrollTo(0, 0);
+      document.getElementById('again').onclick = function () { renderBank(id, bank.id); };
+      var sb = document.getElementById('shareBtn');
+      if (sb) sb.onclick = function () {
+        window.ECD.share({ title: bank.title, subject: s.title, correct: correct, total: total, pct: pct });
+      };
+    }
+
+    if (mode === 'exam') { st.timer = setInterval(tick, 1000); drawExam(); }
+    else drawPractice();
+  }
+
+  function notFound() {
+    app.innerHTML = '<div class="wrap narrow">' + header() +
+      '<div class="article"><p>الصفحة دي مش موجودة. <a href="#/" style="color:var(--accent)">ارجع للرئيسية</a>.</p></div></div>';
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '');
+    var parts = h.split('/').filter(Boolean);
+    if (!parts.length) return renderHome();
+    if (parts[0] === 'about') return renderAbout();
+    if (window.ECD && window.ECD.routes && window.ECD.routes[parts[0]]) return window.ECD.routes[parts[0]](parts.slice(1));
+    if (parts[0] === 's' && parts[1]) {
+      var id = parts[1];
+      load(id, function () {
+        if (parts[2] === 'c' && parts[3]) return renderChapter(id, parts[3]);
+        if (parts[2] === 'q' && parts[3]) return renderBank(id, parts[3]);
+        if (parts[2] === 'q') return renderSubject(id, 'q');
+        renderSubject(id, '');
+      });
+      return;
+    }
+    notFound();
+  }
+  window.ECD = { S: S, content: content, subj: subj_, header: header, esc: esc, app: app, LS: LS,
+    countQ: countQ, shuffle: shuffle, fmtTime: fmtTime, notFound: notFound };
+  window.addEventListener('hashchange', route);
+  route();
+})();

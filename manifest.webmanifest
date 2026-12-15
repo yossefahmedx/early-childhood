@@ -1,0 +1,18 @@
+{
+  "name": "مراجعة الترم الأول — كلية الطفولة المبكرة",
+  "short_name": "مراجعة الترم",
+  "description": "ملخصات وأسئلة اختيار من متعدد لمواد الترم الأول بكلية الطفولة المبكرة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14161a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
