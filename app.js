@@ -214,15 +214,47 @@
       }).join('') + '</div></section>';
   }
 
+  function closeVideo() {
+    var m = document.getElementById('vidModal');
+    if (!m) return;
+    var v = m.querySelector('video');
+    if (v) { try { v.pause(); } catch (e) {} }
+    m.remove();
+    document.documentElement.style.overflow = '';
+  }
+  function openVideo() {
+    if (document.getElementById('vidModal')) return;
+    var d = document.createElement('div');
+    d.id = 'vidModal';
+    d.className = 'vid-modal';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-label', 'شرح الموقع بالفيديو');
+    d.innerHTML = '<div class="vid-box">' +
+      '<div class="vid-head"><strong>شرح الموقع</strong>' +
+      '<button type="button" class="vid-close" id="vidClose" aria-label="إغلاق الفيديو">✕ إغلاق</button></div>' +
+      '<video id="vidEl" controls playsinline preload="metadata" poster="media/walkthrough-poster.jpg" src="media/walkthrough.mp4"></video>' +
+      '</div>';
+    document.body.appendChild(d);
+    document.documentElement.style.overflow = 'hidden';
+    d.addEventListener('click', function (e) { if (e.target === d) closeVideo(); });
+    document.getElementById('vidClose').onclick = closeVideo;
+    document.addEventListener('keydown', function esc(e) {
+      if (e.key === 'Escape') { closeVideo(); document.removeEventListener('keydown', esc); }
+    });
+    var v = document.getElementById('vidEl');
+    if (v) { v.muted = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+  }
+
   function dayKey(d) {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function promoSection() {
     var PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
     return '<section class="promo">' +
-      '<div class="video-card inert" role="group" aria-label="فيديو شرح الموقع — لسه مش متاح">' +
-      '<span class="video-thumb" aria-hidden="true"><img src="media/thumb.png" alt="" loading="lazy" width="84" height="148"><span class="video-play">' + PLAY + '</span></span>' +
-      '<span class="video-meta"><strong>شاهد الشرح الكامل</strong><span>جولة كاملة في الموقع من أول المذاكرة لحد الاختبارات.</span><small>الفيديو لسه مش متاح</small></span></div>' +
+      '<button type="button" class="video-card" id="watchBtn" aria-label="شاهد الشرح الكامل — يفتح في مشغل داخل الصفحة">' +
+      '<span class="video-thumb" aria-hidden="true"><img src="media/walkthrough-poster.jpg" alt="" loading="lazy" width="84" height="148"><span class="video-play">' + PLAY + '</span></span>' +
+      '<span class="video-meta"><strong>شاهد الشرح الكامل</strong><span>جولة كاملة في الموقع من أول المذاكرة لحد الاختبارات.</span><small>دقيقة و54 ثانية · بيشتغل من غير إنترنت بعد أول مرة</small></span></button>' +
       '<a class="chan-card" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer" aria-label="كلّمنا على واتساب">' +
       '<img class="chan-logo" src="icon-192.png" alt="" width="48" height="48" loading="lazy">' +
       '<span class="chan-meta"><strong>عندك سؤال أو ملاحظة؟</strong><span>كلّمنا على واتساب</span></span>' +
@@ -304,6 +336,8 @@
     window.scrollTo(0, 0);
     var di = document.getElementById('examdate');
     if (di) di.onchange = function () { LS.set('ecd.examdate', di.value); renderHome(); };
+    var wb = document.getElementById('watchBtn');
+    if (wb) wb.onclick = openVideo;
     var gi = document.getElementById('gq');
     if (gi) gi.onkeydown = function (e) {
       if (e.key === 'Enter' && gi.value.trim()) location.hash = '#/search/' + encodeURIComponent(gi.value.trim());
