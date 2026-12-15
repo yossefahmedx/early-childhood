@@ -524,6 +524,7 @@
     countQ: countQ, shuffle: shuffle, fmtTime: fmtTime, notFound: notFound };
   var _route = route;
   route = function () { _route(); ensureChrome(); };
+  window.ECD.route = route;
   window.addEventListener('hashchange', route);
   route();
 })();

@@ -15,7 +15,8 @@
         q.a = idx.indexOf(q.a);
       });
     });
-  })();
+    if (window.ECD && window.ECD.route) window.ECD.route();
+})();
   var E = window.ECD; if (!E) return;
   var S = E.S, LS = E.LS, esc = E.esc, app = E.app, content = E.content;
   var routes = E.routes = E.routes || {};
@@ -548,4 +549,5 @@
       location.hash = v ? '#/search/' + encodeURIComponent(v) : '#/search';
     };
   };
+  if (window.ECD && window.ECD.route) window.ECD.route();
 })();
