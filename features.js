@@ -593,6 +593,9 @@
         } else if (outcome === 'dismissed') {
           if (msg) msg.textContent = 'المتصفح سأل وانت لسه ما أكدتش. تقدر تجرب تاني في أي وقت.';
           b.disabled = false;
+        } else if (outcome === 'pending') {
+          if (msg) msg.textContent = 'لو نافذة المتصفح لسه مفتوحة، أكد التثبيت منها. لو مقفلتش، اتبع خطوات نظامك تحت.';
+          b.disabled = false;
         } else {
           if (msg) msg.textContent = 'المتصفح مأظهرش نافذة التثبيت. اتبع خطوات نظامك تحت.';
           b.disabled = false;

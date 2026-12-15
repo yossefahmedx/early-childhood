@@ -31,10 +31,12 @@
       var ev = deferredPrompt;
       deferredPrompt = null;
       ev.prompt();
-      return ev.userChoice.then(function (r) {
+      var choice = ev.userChoice.then(function (r) {
         if (r && r.outcome === 'accepted') justInstalled = true;
         return (r && r.outcome) || 'dismissed';
       }).catch(function () { return 'dismissed'; });
+      var guard = new Promise(function (res) { setTimeout(function () { res('pending'); }, 20000); });
+      return Promise.race([choice, guard]);
     }
   };
 
