@@ -260,6 +260,11 @@
       document.getElementById('shareBtn').onclick = function () {
         E.share({ title: opt.title, subject: opt.kicker || '', correct: correct, total: total, pct: pct });
       };
+      try {
+        var ar = get('ecd.attempts', []) || [];
+        ar.unshift({ t: Date.now(), title: opt.title || 'اختبار', c: correct, n: total, m: opt.mode || 'practice' });
+        set('ecd.attempts', ar.slice(0, 40));
+      } catch (e) {}
       if (opt.onDone) opt.onDone(correct, total);
     }
     if (opt.mode === 'exam') {
@@ -505,8 +510,49 @@
       '<a class="tool" href="#/mock"><b>امتحان بالوقت</b><span>20 سؤال زي الامتحان</span></a>' +
       '<a class="tool" href="#/wrong"><b>أخطائي</b><span>راجع اللي غلطت فيه</span></a>' +
       '<a class="tool" href="#/flash"><b>فلاش كارد</b><span>التعريفات بسرعة</span></a>' +
-      '<a class="tool" href="#/hard"><b>الأسئلة الصعبة</b><span>الأهم قبل الامتحان</span></a></div>');
+      '<a class="tool" href="#/hard"><b>الأسئلة الصعبة</b><span>الأهم قبل الامتحان</span></a></div>' + archiveHtml());
     document.getElementById('ed').onchange = function () { set('ecd.examdate', this.value); routes.examday(); };
+  };
+
+  function archiveHtml() {
+    var ar = get('ecd.attempts', []) || [];
+    var body;
+    if (!ar.length) {
+      body = '<div class="panel"><p class="note" style="margin:0">لسه مفيش امتحانات محفوظة. أول ما تخلّص امتحان أو تدريب، نتيجته هتتسجل هنا بتاريخها.</p></div>';
+    } else {
+      body = '<div class="panel" style="padding:6px 8px">' + ar.slice(0, 15).map(function (a) {
+        var d = new Date(a.t);
+        var when = d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        var pct = a.n ? Math.round(a.c / a.n * 100) : 0;
+        var cls = pct >= 80 ? 'ok' : pct >= 60 ? '' : 'no';
+        return '<div class="arch-row"><span class="arch-t">' + esc(a.title) + '</span>' +
+          '<span class="arch-m">' + when + '</span>' +
+          '<span class="arch-s ' + cls + '">' + a.c + '/' + a.n + ' · ' + pct + '%</span></div>';
+      }).join('') + '</div>';
+    }
+    return '<h2 class="sec-h">أرشيف امتحاناتك</h2>' + body;
+  }
+
+  /* ---------- التدريب ---------- */
+  routes.drill = function () {
+    var items = [
+      ['#/daily', '10 أسئلة اليوم', 'أسئلة مختارة، وأخطاءك بترجعلك بعد يوم و3 و7 أيام'],
+      ['#/mock', 'امتحان بالوقت', 'من غير تصحيح لحد الآخر، زي الامتحان'],
+      ['#/hard', 'الأسئلة الصعبة', 'اللي غلطت فيها مرتين أو أكتر'],
+      ['#/wrong', 'أخطائي', 'كل غلطة محفوظة عشان تراجعها'],
+      ['#/weak', 'تحليل نقاط ضعفك', 'كل مادة وانت واقف فيها فين'],
+      ['#/stats', 'إحصائيات المذاكرة', 'تقدّمك وأيام مذاكرتك'],
+      ['#/flash', 'فلاش كارد', 'التعريفات بسرعة قبل الامتحان'],
+      ['#/examday', 'وضع يوم الامتحان', 'تاريخ الامتحان وأرشيف نتايجك']
+    ];
+    app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['التدريب']]) +
+      '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">التدريب</h1>' +
+      '<p class="lead">اختار طريقة المراجعة اللي تناسبك. كل حاجة بتتحفظ على جهازك، والأسئلة بتيجي بترتيب عشوائي كل مرة.</p></section>' +
+      '<div class="tgrid" style="margin-top:14px">' + items.map(function (x) {
+        return '<a href="' + x[0] + '">' + x[1] + '</a>';
+      }).join('') + '</div>' +
+      '<div class="panel" style="margin-top:18px"><p class="note" style="margin:0">نصيحة: ابدأ بـ «10 أسئلة اليوم» كل يوم، ولما تقرّب من الامتحان حوّل على «امتحان بالوقت».</p></div>');
+    window.scrollTo(0, 0);
   };
 
   /* ---------- 9) تثبيت التطبيق ---------- */

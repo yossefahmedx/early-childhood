@@ -337,3 +337,13 @@ mark{background:color-mix(in srgb,#eab308 45%,transparent);color:inherit;border-
 .flash.flipped{border-top-color:var(--ok)}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 .sec-h .hint{color:var(--mute);font-size:14px}
+
+.video-card.inert{cursor:default}
+.video-card.inert:hover{transform:none}
+.arch-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14.5px}
+.arch-row:last-child{border-bottom:0}
+.arch-t{flex:1;min-width:0;color:var(--ink)}
+.arch-m{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.arch-s{font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.arch-s.ok{color:var(--ok)}
+.arch-s.no{color:var(--bad)}

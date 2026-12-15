@@ -68,7 +68,7 @@
     return '<header class="topbar"><div class="topbar-in">' +
       '<a class="brand" href="#/">' + LOGO + '<span>مراجعة الترم</span></a>' +
       '<nav class="topnav" aria-label="التنقل الرئيسي">' +
-      '<a href="#/">المواد</a><a href="#/about">عن المطوّر</a>' +
+      '<a href="#/">المواد</a><a href="#/drill">التدريب</a><a href="#/about">عن المطوّر</a>' +
       '<button type="button" class="themebtn" data-theme-toggle aria-label="الوضع الداكن" title="الوضع الداكن">' +
       '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></button>' +
@@ -132,6 +132,7 @@
   }
 
   /* ---------- home (term1 layout) ---------- */
+  var FLAME_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 4.2 5.5 9.5a5.5 5.5 0 0 1-11 0c0-1.8.8-3.4 1.6-4.5.3 1 .9 2 2 2.5C9.6 8 10.5 5 12 3z"></path></svg>';
   function toolLinks() {
     var t = [['#/mock', 'امتحان تجريبي'], ['#/flash', 'فلاش كارد'],
       ['#/wrong', 'أخطائي'], ['#/hard', 'الأسئلة الصعبة'], ['#/weak', 'تحليل نقاط ضعفك'],
@@ -155,7 +156,7 @@
     }
     var daysLong = dnum === null ? '' : 'باقي <strong>' + dnum + '</strong> يوم على بداية الامتحانات';
     var daysShort = dnum === null ? '' : 'باقي ' + dnum + ' يوم';
-    var FLAME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 4.2 5.5 9.5a5.5 5.5 0 0 1-11 0c0-1.8.8-3.4 1.6-4.5.3 1 .9 2 2 2.5C9.6 8 10.5 5 12 3z"></path></svg>';
+    var FLAME = FLAME_SVG;
     var CAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
     var plan = '<a class="plan" href="#/daily"><div class="plan-top"><strong>خطتك النهارده: ' +
       (left || total) + ' سؤال جديد</strong>' + (daysShort ? '<span class="plan-days">' + daysShort + '</span>' : '') + '</div>' +
@@ -169,6 +170,44 @@
       '<div class="tgrid">' + t.map(function (x) {
         return '<a href="' + x[0] + '">' + x[1] + '</a>';
       }).join('') + '</div></section>';
+  }
+
+  function dayKey(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function promoSection() {
+    var PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    return '<section class="promo">' +
+      '<div class="video-card inert" role="group" aria-label="فيديو شرح الموقع — لسه مش متاح">' +
+      '<span class="video-thumb" aria-hidden="true"><img src="media/thumb.png" alt="" loading="lazy" width="84" height="148"><span class="video-play">' + PLAY + '</span></span>' +
+      '<span class="video-meta"><strong>شاهد الشرح الكامل</strong><span>جولة كاملة في الموقع من أول المذاكرة لحد الاختبارات.</span><small>الفيديو لسه مش متاح</small></span></div>' +
+      '<a class="chan-card" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer" aria-label="كلّمنا على واتساب">' +
+      '<img class="chan-logo" src="icon-192.png" alt="" width="48" height="48" loading="lazy">' +
+      '<span class="chan-meta"><strong>عندك سؤال أو ملاحظة؟</strong><span>كلّمنا على واتساب</span></span>' +
+      '<span class="chan-btn">واتساب</span></a></section>';
+  }
+  function streakSection() {
+    var act = LS.get('ecd.act', {}) || {};
+    var st = LS.get('ecd.streak', { n: 0, best: 0, last: '' }) || { n: 0, best: 0, last: '' };
+    var tk = dayKey(new Date());
+    var n = st.n || 0, best = Math.max(st.best || 0, n);
+    var today = (act[tk] || 0) > 0 || st.last === tk;
+    var letters = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+    var dots = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(Date.now() - i * 86400000), k = dayKey(d);
+      var on = (act[k] || 0) > 0 || (i === 0 && today);
+      dots += '<div class="sc-d' + (on ? ' on' : '') + (i === 0 ? ' now' : '') + '"><i></i><small>' + (i === 0 ? 'النهارده' : letters[d.getDay()]) + '</small></div>';
+    }
+    var msg = today ? (n >= 2 ? 'ممتاز! كمّل بكرة عشان السلسلة متقطعش.' : 'بدأت سلسلتك النهارده. كمّل بكرة.')
+      : n > 0 ? 'لسه محلتش النهارده. حل سؤال واحد عشان متفقدش سلسلة ' + n + (n === 1 ? ' يوم.' : ' أيام.')
+      : 'حل سؤال واحد النهارده وابدأ سلسلتك.';
+    return '<section class="streak-card" aria-label="أيام المذاكرة المتتالية">' +
+      '<div class="sc-top"><div class="sc-big"><span class="sc-i" aria-hidden="true">' + FLAME_SVG + '</span>' +
+      '<strong>' + n + '</strong><span>' + (n === 1 ? 'يوم متتالي' : 'أيام متتالية') + '</span></div>' +
+      '<span class="sc-best">أطول سلسلة: ' + best + '</span></div>' +
+      '<div class="sc-dots">' + dots + '</div>' +
+      '<p class="sc-msg">' + msg + '</p></section>';
   }
 
   function renderHome() {
@@ -205,6 +244,7 @@
       resume + '</div><img class="hero-art" src="hero-art.svg" alt="رسمة طالب بيذاكر" width="300" height="225" loading="lazy"></header>' +
       toolLinks() +
       '<section class="gsearch"><div class="search"><input id="gq" type="search" placeholder="ابحث في الفصول والتعريفات والأسئلة…" aria-label="بحث" /></div></section>' +
+      promoSection() + streakSection() +
       '<section class="grid">' + cards + '</section>' +
       '<section class="contact-home"><div class="ch-icon">؟</div><div class="ch-body">' +
       '<h2>عندك سؤال أو لقيت إجابة محتاجة تصحيح؟</h2>' +
