@@ -243,7 +243,7 @@
       if (e.key === 'Escape') { closeVideo(); document.removeEventListener('keydown', esc); }
     });
     var v = document.getElementById('vidEl');
-    if (v) { v.muted = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if (v) { v.muted = false; v.removeAttribute('autoplay'); }
   }
 
   function dayKey(d) {
