@@ -182,6 +182,11 @@
       '<div class="tabs">' +
       '<a class="tab ' + (tab === 'q' ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
       '<a class="tab ' + (tab === 'q' ? 'on' : '') + '" href="#/s/' + id + '/q">الأسئلة</a>' +
+      '</div>' +
+      '<div class="cta-row">' +
+      '<a class="btn" href="#/s/' + id + '/q">ابدأ الأسئلة</a>' +
+      '<a class="btn ghost" href="#/flash">فلاش كارد</a>' +
+      '<a class="btn ghost" href="#/mock">امتحان بالوقت</a>' +
       '</div>' + body + '</div>';
     window.scrollTo(0, 0);
   }
@@ -302,7 +307,7 @@
       var why = picked !== null && q.why ? '<div class="why"><b>ليه:</b> ' + esc(q.why) + '</div>' : '';
       root.innerHTML = '<div class="wrap narrow">' + headerHtml('<div class="bar"><i style="width:' + Math.round(st.i / qs.length * 100) + '%"></i></div>') +
         '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + '</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p>' + opts + why +
+        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' + why +
         '<div class="qfoot"><span class="qn">صح ' + st.right + ' · غلط ' + st.wrong + '</span>' +
         (picked !== null ? '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'النتيجة' : 'السؤال اللي بعده') + '</button>' : '') +
         '</div></div></div>';
@@ -330,7 +335,7 @@
       }).join('');
       root.innerHTML = '<div class="wrap narrow">' + headerHtml(dots()) +
         '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + ' · كل سؤال درجة</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p>' + opts +
+        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' +
         '<div class="qfoot"><button class="btn ghost" id="prevBtn"' + (st.i === 0 ? ' disabled' : '') + '>السابق</button>' +
         '<span class="qn">متجاوب: ' + Object.keys(st.answers).length + ' من ' + qs.length + '</span>' +
         '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'تسليم' : 'التالي') + '</button>' +
