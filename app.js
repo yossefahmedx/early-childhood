@@ -8,6 +8,36 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  /* ---------- install (PWA) ---------- */
+  var deferredPrompt = null, justInstalled = false;
+  function isStandalone() {
+    return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (window.ECD && window.ECD.refreshInstall) window.ECD.refreshInstall();
+  });
+  window.addEventListener('appinstalled', function () {
+    justInstalled = true; deferredPrompt = null;
+    if (window.ECD && window.ECD.refreshInstall) window.ECD.refreshInstall();
+  });
+  window.ECDInstall = {
+    available: function () { return !!deferredPrompt; },
+    installed: function () { return justInstalled || isStandalone(); },
+    isIOS: function () { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+    prompt: function () {
+      if (!deferredPrompt) return Promise.resolve('unavailable');
+      var ev = deferredPrompt;
+      deferredPrompt = null;
+      ev.prompt();
+      return ev.userChoice.then(function (r) {
+        if (r && r.outcome === 'accepted') justInstalled = true;
+        return (r && r.outcome) || 'dismissed';
+      }).catch(function () { return 'dismissed'; });
+    }
+  };
+
   /* ---------- theme ---------- */
   var theme = LS.get('ecd.theme', null);
   if (!theme) theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';

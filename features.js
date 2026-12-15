@@ -560,16 +560,53 @@
   };
 
   /* ---------- 9) تثبيت التطبيق ---------- */
-  routes.install = function () {
-    app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['تثبيت التطبيق']]) +
-      '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">ثبّت الموقع كتطبيق</h1>' +
-      '<p class="lead">يفتح من على شاشة الموبايل زي أي تطبيق، ويشتغل بدون إنترنت بعد أول فتحة.</p></section>' +
-      '<div class="steps">' +
+  function installPage() {
+    var I = window.ECDInstall || { available: function () { return false; }, installed: function () { return false; }, isIOS: function () { return false; } };
+    var steps = '<div class="steps">' +
       '<div class="step"><b>آيفون (سفاري)</b><ol><li>افتح الموقع في سفاري.</li><li>اضغط زرار المشاركة (المربع اللي فيه سهم).</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة».</li></ol></div>' +
       '<div class="step"><b>أندرويد (كروم)</b><ol><li>افتح الموقع في كروم.</li><li>اضغط القائمة (٣ نقط).</li><li>اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol></div>' +
       '<div class="step"><b>الكمبيوتر (كروم أو إيدج)</b><ol><li>افتح الموقع.</li><li>اضغط أيقونة التثبيت في شريط العنوان.</li><li>اضغط «تثبيت».</li></ol></div>' +
-      '</div>');
+      '</div>';
+    var body;
+    if (I.installed()) {
+      body = '<div class="panel pad"><p style="margin:0"><b>التطبيق متثبت على جهازك ✓</b></p>' +
+        '<p class="note" style="margin:6px 0 0">افتحه من أيقونته على الشاشة الرئيسية، وهيشتغل من غير إنترنت بعد أول فتحة.</p></div>';
+    } else if (I.available()) {
+      body = '<div class="panel pad"><p style="margin:0 0 12px">متصفحك بيسمح بالتثبيت المباشر. اضغط الزرار وهتلاقي رسالة تأكيد من المتصفح.</p>' +
+        '<button class="btn wide" id="doInstall" type="button">ثبّت التطبيق</button>' +
+        '<p class="note" id="instMsg" style="margin:10px 0 0" role="status"></p></div>' + steps;
+    } else {
+      body = '<div class="panel pad"><p style="margin:0"><b>التثبيت المباشر مش متاح في المتصفح ده دلوقتي.</b></p>' +
+        '<p class="note" style="margin:6px 0 0">يا إما التطبيق متثبت قبل كده، يا إما المتصفح مش بيعرض زرار التثبيت (زي سفاري على الآيفون). اتبع خطوات نظامك تحت.</p></div>' + steps;
+    }
+    app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['تثبيت التطبيق']]) +
+      '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">ثبّت الموقع كتطبيق</h1>' +
+      '<p class="lead">يفتح من على شاشة الموبايل زي أي تطبيق، ويشتغل بدون إنترنت بعد أول فتحة.</p></section>' + body);
+    var b = document.getElementById('doInstall');
+    if (b) b.onclick = function () {
+      var msg = document.getElementById('instMsg');
+      b.disabled = true;
+      (window.ECDInstall ? window.ECDInstall.prompt() : Promise.resolve('unavailable')).then(function (outcome) {
+        if (outcome === 'accepted') {
+          if (msg) msg.textContent = 'تم التثبيت ✓ هتلاقي أيقونة الموقع على شاشتك.';
+          b.style.display = 'none';
+        } else if (outcome === 'dismissed') {
+          if (msg) msg.textContent = 'المتصفح سأل وانت لسه ما أكدتش. تقدر تجرب تاني في أي وقت.';
+          b.disabled = false;
+        } else {
+          if (msg) msg.textContent = 'المتصفح مأظهرش نافذة التثبيت. اتبع خطوات نظامك تحت.';
+          b.disabled = false;
+        }
+      });
+    };
+  }
+  window.ECD = window.ECD || {};
+  window.ECD.refreshInstall = function () {
+    var h = location.hash.replace(/^#\/?/, '');
+    if (h === 'install') installPage();
   };
+
+  routes.install = function () { installPage(); };
 
   /* ---------- 10) بحث ---------- */
   routes.search = function (parts) {
