@@ -164,9 +164,8 @@
     var root = app;
     function head(sub) {
       return E.header('<a class="back" href="' + (opt.back || '#/') + '">خروج</a>') +
-        '<div class="qz-top"><div><div class="kicker">' + esc(opt.kicker || '') + '</div>' +
-        '<div class="qz-title">' + esc(opt.title) + '</div></div>' +
-        (opt.mode === 'exam' ? '<div class="timer" id="timer">' + E.fmtTime((st.ends - Date.now()) / 1000) + '</div>' : '') + '</div>' + sub;
+        '<div class="q-top"><span>' + esc(opt.title) + ' — ' + list.length + ' سؤال</span>' +
+        (opt.mode === 'exam' ? '<span class="timer" id="timer">' + E.fmtTime((st.ends - Date.now()) / 1000) + '</span>' : '<span>' + esc(opt.kicker || '') + '</span>') + '</div>' + sub;
     }
     function dots() {
       var out = '';
@@ -180,17 +179,18 @@
       var marked = opt.mode !== 'exam' && picked != null;
       var opts = q.o.map(function (o, oi) {
         var cls = 'opt';
-        if (marked) { if (oi === q.a) cls += ' right'; else if (oi === picked) cls += ' wrong'; }
+        if (marked) { if (oi === q.a) cls += ' ok'; else if (oi === picked) cls += ' bad'; }
         else if (picked === oi) cls += ' sel';
         return '<button class="' + cls + '" data-o="' + oi + '"' + (marked ? ' disabled' : '') + '>' +
-          '<span class="on">' + (marked && oi === q.a ? '✓' : marked && oi === picked ? '✕' : (oi + 1)) + '</span><span>' + esc(o) + '</span></button>';
+          esc(o) + (marked && oi === q.a ? ' ✓' : marked && oi === picked ? ' ✕' : '') + '</button>';
       }).join('');
       var why = marked && q.why ? '<div class="why"><b>ليه:</b> ' + esc(q.why) + '</div>' : '';
-      root.innerHTML = '<div class="wrap narrow">' + head(opt.mode === 'exam' ? dots() : '<div class="bar"><i style="width:' + Math.round(st.i / list.length * 100) + '%"></i></div>') +
-        '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + list.length + ' · ' + esc(item.subjTitle) + '</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' + why +
-        '<div class="qfoot"><button class="btn ghost" id="starBtn">' + (starMap()[qkey(item.subj, item.bank, q)] ? '★ في المراجعة' : '☆ علّمه للمراجعة') + '</button>' +
-        '<button class="btn" id="nextBtn">' + (st.i === list.length - 1 ? 'النتيجة' : 'التالي') + '</button></div></div></div>';
+      root.innerHTML = '<div class="wrap narrow">' + head(dots()) +
+        '<div class="qcard"><div class="q-head"><p class="q-text">' + esc(q.q) + '</p>' +
+        '<button class="starbtn" id="starBtn" title="علّمه للمراجعة">' + (starMap()[qkey(item.subj, item.bank, q)] ? '★' : '☆') + '</button></div>' +
+        '<div class="opts two">' + opts + '</div>' + why +
+        '<div class="cta-line"><button class="btn" id="nextBtn">' + (st.i === list.length - 1 ? 'النتيجة' : 'التالي') + '</button>' +
+        '<span class="hint">' + (opt.mode === 'exam' ? 'تقدر ترجع لأي سؤال من الأرقام فوق' : esc(item.subjTitle)) + '</span></div></div></div>';
       window.scrollTo(0, 0);
       Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
         b.onclick = function () {
@@ -249,7 +249,7 @@
         '<div class="lbl">' + pct + '%</div>' +
         '<div class="grade ' + (pct >= 80 ? 'g1' : pct >= 60 ? 'g2' : 'g3') + '">' +
         (pct >= 90 ? 'ممتاز' : pct >= 80 ? 'جيد جدًا' : pct >= 70 ? 'جيد' : pct >= 60 ? 'مقبول' : 'محتاج مراجعة') + '</div></div>' +
-        '<div class="qfoot" style="justify-content:center;flex-wrap:wrap">' +
+        '<div class="cta-line" style="justify-content:center;flex-wrap:wrap">' +
         '<button class="btn" id="again">إعادة</button>' +
         '<button class="btn ghost" id="shareBtn">شارك نتيجتك</button>' +
         '<a class="btn ghost" href="' + (opt.back || '#/') + '">رجوع</a></div></div>' +
@@ -324,7 +324,7 @@
     if (!deck.length) {
       app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['فلاش كارد']]) +
         '<div class="article"><p class="empty">خلصت كل الكروت 🎉 اضغط «ابدأ من الأول» لو عايز تراجع تاني.</p>' +
-        '<div class="qfoot"><button class="btn" id="reset">ابدأ من الأول</button></div></div>');
+        '<div class="cta-line"><button class="btn" id="reset">ابدأ من الأول</button></div></div>');
       document.getElementById('reset').onclick = function () { set('ecd.mastered', {}); routes.flash(parts); };
       return;
     }
@@ -333,13 +333,13 @@
       var c = deck[st.i];
       app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['فلاش كارد', '#/flash']]) +
         '<div class="sec-h" style="margin-top:14px"><h2>فلاش كارد</h2><span class="hint">' + (st.i + 1) + ' من ' + deck.length + '</span></div>' +
-        '<div class="bar"><i style="width:' + Math.round(st.i / deck.length * 100) + '%"></i></div>' +
+        '<div class="progress"><i style="width:' + Math.round(st.i / deck.length * 100) + '%"></i></div>' +
         '<button class="flash' + (st.flip ? ' flipped' : '') + '" id="card">' +
         '<span class="flash-k">' + esc(c.subj) + ' · ' + esc(c.ch) + '</span>' +
         '<b class="flash-t">' + esc(c.t) + '</b>' +
         (st.flip ? '<span class="flash-d">' + esc(c.d) + '</span>' : '<span class="flash-h">اضغط لقلب الكارت</span>') +
         '</button>' +
-        (st.flip ? '<div class="qfoot" style="justify-content:center;gap:10px">' +
+        (st.flip ? '<div class="cta-line" style="justify-content:center;gap:10px">' +
           '<button class="btn" id="know">عرفتها ✓</button>' +
           '<button class="btn ghost" id="again">لسه محتاجة</button></div>' : ''));
       document.getElementById('card').onclick = function () { st.flip = !st.flip; draw(); };
@@ -354,7 +354,7 @@
         if (st.i >= deck.length) {
           app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['فلاش كارد']]) +
             '<div class="article"><h2>خلّصت المجموعة 🎉</h2><p class="lead">الكروت اللي عرفتها بتتشال من المجموعة، واللي محتاجة بترجعلك تاني.</p>' +
-            '<div class="qfoot"><a class="btn" href="#/flash">كمّل</a><a class="btn ghost" href="#/">الرئيسية</a></div></div>');
+            '<div class="cta-line"><a class="btn" href="#/flash">كمّل</a><a class="btn ghost" href="#/">الرئيسية</a></div></div>');
           return;
         }
         draw();
@@ -377,7 +377,7 @@
       '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">أخطائي</h1>' +
       '<p class="lead">كل سؤال غلطت فيه بيتسجل هنا، وبيرجعلك بعد يوم وبعد 3 أيام وبعد أسبوع لحد ما تثبته مرتين ورا بعض.</p></section>' +
       (rows ? '<div style="margin-top:14px">' + rows + '</div>' +
-        '<div class="qfoot"><a class="btn" href="#/wrong/all">اختبرني في كل أخطائي</a></div>'
+        '<div class="cta-line"><a class="btn" href="#/wrong/all">اختبرني في كل أخطائي</a></div>'
         : '<div class="article"><p class="empty">مفيش أخطاء متسجلة دلوقتي.</p></div>'));
   };
 
@@ -402,7 +402,7 @@
     app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['أخطائي']]) +
       '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">أخطائي</h1>' +
       '<p class="lead">كل سؤال غلطت فيه بيتسجل هنا، وبيرجعلك تاني لحد ما تثبته مرتين ورا بعض.</p></section>' +
-      (rows ? '<div style="margin-top:14px">' + rows + '</div><div class="qfoot"><a class="btn" href="#/wrong/all">اختبرني في كل أخطائي</a></div>'
+      (rows ? '<div style="margin-top:14px">' + rows + '</div><div class="cta-line"><a class="btn" href="#/wrong/all">اختبرني في كل أخطائي</a></div>'
         : '<div class="article"><p class="empty">مفيش أخطاء متسجلة دلوقتي.</p></div>'));
   };
 
@@ -417,7 +417,7 @@
     app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['الأسئلة الصعبة']]) +
       '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">الأسئلة الصعبة</h1>' +
       '<p class="lead">الأسئلة اللي غلطت فيها مرتين أو أكتر. دي اللي بتفرق في الدرجة.</p></section>' +
-      (items.length ? '<div class="qfoot" style="justify-content:flex-start"><a class="btn" href="#/hard/go">اختبرني فيها</a></div>' + list
+      (items.length ? '<div class="cta-line" style="justify-content:flex-start"><a class="btn" href="#/hard/go">اختبرني فيها</a></div>' + list
         : '<div class="article"><p class="empty">لسه مفيش أسئلة صعبة متسجلة.</p></div>'));
   };
 
@@ -431,7 +431,7 @@
       var pct = best ? Math.round(best.score / best.total * 100) : 0;
       return '<div class="weak"><div class="weak-h"><b>' + esc(s.title) + '</b>' +
         '<span>' + (best ? pct + '%' : 'لم تختبر نفسك بعد') + '</span></div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
         '<p class="hint">' + (wn ? wn + (wn === 1 ? ' سؤال محتاج مراجعة' : ' أسئلة محتاجة مراجعة') : 'مفيش أخطاء مسجلة') + ' · ' + (c.chapters || []).length + ' فصل</p></div>';
     }).join('');
     app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['نقاط ضعفك']]) +

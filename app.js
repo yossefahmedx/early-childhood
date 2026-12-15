@@ -16,8 +16,10 @@
     var t = e.target;
     if (!t || !t.getAttribute) return;
     var v = t.getAttribute('data-theme-set');
-    if (!v) return;
-    applyTheme(v);
+    if (v) return applyTheme(v);
+    if (t.closest && t.closest('[data-theme-toggle]')) {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
   });
 
   function themeSeg() {
@@ -55,15 +57,42 @@
   function countQ(c) { var n = 0; (c.banks || []).forEach(function (b) { n += (b.questions || []).length; }); return n; }
   function totalQ() { var n = 0; S.forEach(function (s) { var c = content(s.id); if (c) n += countQ(c); }); return n; }
 
-  /* ---------- header ---------- */
+  /* ---------- header (term1 topbar) ---------- */
+  var LOGO = '<svg class="logo" viewBox="0 0 512 512" width="34" height="34" aria-hidden="true">' +
+    '<rect width="512" height="512" rx="112" fill="var(--accent)"/>' +
+    '<path d="M256 168l150 54-150 54-150-54z" fill="#fff"/>' +
+    '<path d="M176 244v52c0 26 36 44 80 44s80-18 80-44v-52l-80 29z" fill="#fff" fill-opacity=".92"/>' +
+    '<path d="M406 222v86" stroke="#fff" stroke-width="14" stroke-linecap="round"/>' +
+    '<circle cx="406" cy="322" r="16" fill="#fff"/></svg>';
   function header(right) {
-    return '<div class="top">' +
-      '<a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 512 512" width="22" height="22"><path d="M256 168l150 54-150 54-150-54z" fill="#fff"/><path d="M176 244v52c0 26 36 44 80 44s80-18 80-44v-52l-80 29z" fill="#fff" fill-opacity=".92"/><path d="M406 222v86" stroke="#fff" stroke-width="14" stroke-linecap="round"/><circle cx="406" cy="322" r="16" fill="#fff"/></svg></span>' +
-      '<span><span class="brand-t">مراجعة الترم الأول</span><br>' +
-      '<span class="brand-s">كلية الطفولة المبكرة</span></span></a>' +
-      '<span class="top-actions">' + (right || '') + '<a class="hdr-link" href="#/about">عن المطوّر</a>' + themeSeg() + '</span></div>';
+    return '<header class="topbar"><div class="topbar-in">' +
+      '<a class="brand" href="#/">' + LOGO + '<span>مراجعة الترم</span></a>' +
+      '<nav class="topnav" aria-label="التنقل الرئيسي">' +
+      '<a href="#/">المواد</a><a href="#/about">عن المطوّر</a>' +
+      '<button type="button" class="themebtn" data-theme-toggle aria-label="الوضع الداكن" title="الوضع الداكن">' +
+      '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></button>' +
+      '</nav></div></header>';
   }
 
+  function footer() {
+    return '<footer class="footer">' +
+      '<p class="foot-line" dir="ltr">© 2026 Syntax Development</p>' +
+      '<p class="foot-line"><bdi>يوسف أحمد</bdi> · <bdi dir="ltr">Youssef Ahmed</bdi></p>' +
+      '<p class="foot-line"><bdi dir="ltr">01067121687</bdi> · واتساب فقط — لا مكالمات</p>' +
+      '<p class="foot-line">عندك سؤال أو ملاحظة؟ <a class="foot-link" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer">كلمني على واتساب</a></p>' +
+      '<p class="foot-line"><a class="foot-link" href="#/about">عن المطوّر</a></p>' +
+      '</footer>';
+  }
+
+  /* يوصل أي صفحة بالهيدر والفوتر زي term1 */
+  function ensureChrome() {
+    var a = document.getElementById('app'); if (!a) return;
+    var tb = a.querySelector('.topbar');
+    if (tb && tb.parentElement !== a) { tb.parentElement.removeChild(tb); a.insertBefore(tb, a.firstChild); }
+    if (!a.querySelector('.footer')) a.insertAdjacentHTML('beforeend', footer());
+    window.scrollTo(0, 0);
+  }
 
   /* ---------- about / developer ---------- */
   var SVC = [
@@ -82,69 +111,88 @@
 
   function renderAbout() {
     var svc = SVC.map(function (x) {
-      return '<div class="svc"><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
+      return '<div class="svc"><span class="svc-ico">' + x.t.slice(0, 2) + '</span><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
     }).join('');
-    app.innerHTML = '<div class="wrap">' + header() +
+    app.innerHTML = header() +
+      '<div class="app-shell"><main><div class="wrap">' +
       '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span><span>عن المطوّر</span></nav>' +
-      '<header class="about-hero">' +
-      '<span class="avatar">' + MARK + '</span>' +
-      '<div><p class="kicker">Syntax Development</p><h1>يوسف أحمد</h1>' +
-      '<p class="card-en">Youssef Ahmed</p></div>' +
-      '</header>' +
+      '<header class="about-hero"><div><p class="kicker">Syntax Development</p><h1>يوسف أحمد</h1>' +
+      '<p class="card-en">Youssef Ahmed</p></div></header>' +
       '<p class="lead">مطوّر وصانع محتوى رقمي. بصمّم وببرمج حلول عملية من الفكرة للتنفيذ، وهدفي تكون كل حاجة بسيطة وسريعة وآمنة. الموقع ده اتعمل لمساعدة طلبة كلية الطفولة المبكرة في مراجعة الترم الأول.</p>' +
-      '<section class="sec"><div class="sec-h"><h2>بعمل إيه؟</h2></div>' +
-      '<div class="svc-grid">' + svc + '</div></section>' +
-      '<section class="sec contact"><div class="sec-h"><h2>للتواصل</h2></div>' +
-      '<p class="lead">لو عندك سؤال أو ملاحظة، أو لقيت إجابة محتاجة تصحيح، كلمني على واتساب:</p>' +
+      '<h2 class="sec-title">بعمل إيه؟</h2>' +
+      '<section class="svc-grid">' + svc + '</section>' +
+      '<section class="contact"><h2>للتواصل</h2>' +
+      '<p>لو عندك سؤال أو ملاحظة، أو لقيت إجابة محتاجة تصحيح، كلمني على واتساب.</p>' +
       '<div class="cta-row"><a class="btn wa" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer">' +
       '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.1-.2 0-.4.2-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>' +
       '<span>تواصل على واتساب</span></a></div>' +
       '<p class="contact-note"><bdi dir="ltr">01067121687</bdi> — واتساب فقط، لا مكالمات</p>' +
-      '</section>' +
-      '</div>';
+      '</section></div></main></div>';
     window.scrollTo(0, 0);
   }
 
-  /* ---------- home ---------- */
+  /* ---------- home (term1 layout) ---------- */
+  function toolLinks() {
+    var t = [['#/daily', '10 أسئلة اليوم'], ['#/mock', 'امتحان تجريبي'], ['#/flash', 'فلاش كارد'],
+      ['#/wrong', 'أخطائي'], ['#/hard', 'الأسئلة الصعبة'], ['#/weak', 'تحليل نقاط ضعفك'],
+      ['#/stats', 'إحصائيات المذاكرة'], ['#/examday', 'وضع يوم الامتحان'], ['#/install', 'ثبّت كتطبيق']];
+    return '<section class="home-tools"><div class="tgrid">' + t.map(function (x) {
+      return '<a href="' + x[0] + '">' + x[1] + '</a>';
+    }).join('') + '</div></section>';
+  }
+
   function renderHome() {
     var cards = S.map(function (s, i) {
       var c = content(s.id);
       var chs = c ? (c.chapters || []).length : 0;
       var qs = c ? countQ(c) : 0;
-      var chips = [];
-      if (chs) chips.push('<span class="chip">' + chs + ' فصل</span>');
-      if (qs) chips.push('<span class="chip">' + qs + ' سؤال</span>');
-      if (!c) chips.push('<span class="chip">قيد الإعداد</span>');
-      var links = c ? ('<a href="#/s/' + s.id + '">المذاكرة</a><a href="#/s/' + s.id + '/q">الأسئلة</a>') : '';
+      var chips = '';
+      if (chs) chips += '<a class="chip" href="#/s/' + s.id + '">' + chs + ' فصل</a>';
+      if (qs) chips += '<a class="chip" href="#/s/' + s.id + '/q">' + qs + ' سؤال</a>';
+      if (!c) chips = '<span class="chip">قيد الإعداد</span>';
+      var quiz = c ? ('<div class="card-quiz"><a href="#/s/' + s.id + '">المذاكرة</a><a href="#/s/' + s.id + '/q">الأسئلة</a></div>') : '';
       return '<div class="card">' +
-        '<div class="card-top">' +
+        '<a class="card-top" href="#/s/' + s.id + '">' +
         '<span class="card-icon">' + (i + 1) + '</span>' +
-        '<div class="card-hd"><h3><a href="#/s/' + s.id + '">' + esc(s.title) + '</a></h3>' +
-        '<p class="card-en">' + esc(s.code || '') + '</p></div>' +
-        '</div>' +
+        '<div><h2>' + esc(s.title) + '</h2><p class="card-en">' + esc(s.code || '') + '</p></div>' +
+        '</a>' +
         '<p class="card-tag">' + esc(s.sub || '') + '</p>' +
-        '<div class="chips">' + chips.join('') + '</div>' +
-        (links ? '<div class="card-quiz">' + links + '</div>' : '') +
+        '<div class="chips">' + chips + '</div>' + quiz +
+        '<div class="card-foot"><span>' + (qs ? 'بنك أسئلة محلول' : '') + '</span></div>' +
         '</div>';
     }).join('');
-    app.innerHTML = '<div class="wrap">' + header() +
-      '<section class="hero"><div class="hero-txt">' +
+    var resume = '';
+    for (var i = 0; i < S.length; i++) {
+      var last = LS.get('ecd.last.' + S[i].id, null);
+      if (last) { resume = '<a class="resume" href="#/s/' + S[i].id + '">كمّل من حيث وقفت: ' + esc(S[i].title) + '</a>'; break; }
+    }
+    app.innerHTML = header() +
+      '<div class="app-shell"><main><div class="wrap">' +
+      '<header class="hero"><div class="hero-txt">' +
       '<p class="kicker">مجاني · من غير تسجيل · يشتغل على الموبايل</p>' +
       '<h1>ملخصات وأسئلة الترم الأول</h1>' +
       '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة الأولى.</p>' +
-      '<div class="chips"><span class="chip">' + S.length + ' مواد</span><span class="chip">تصحيح فوري</span><span class="chip">تقدمك بيتحفظ على جهازك</span></div>' +
-      '</div></section>' +
-      '<div class="grid">' + cards + '</div>' +
-      (window.ECD && window.ECD.toolsGrid ? window.ECD.toolsGrid() : '') +
-      '<section class="sec"><div class="sec-h"><h2>إزاي تستخدمه</h2></div>' +
-      '<div class="panel"><ul>' +
+      resume + '</div></header>' +
+      toolLinks() +
+      '<section class="gsearch"><div class="search"><input id="gq" type="search" placeholder="ابحث في الفصول والتعريفات والأسئلة…" aria-label="بحث" /></div></section>' +
+      '<section class="grid">' + cards + '</section>' +
+      '<section class="contact-home"><div class="ch-icon">؟</div><div class="ch-body">' +
+      '<h2>عندك سؤال أو لقيت إجابة محتاجة تصحيح؟</h2>' +
+      '<p>كلمني على واتساب، وبالتوفيق في الامتحان.</p>' +
+      '<div class="cta-row"><a class="btn wa" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer"><span>تواصل على واتساب</span></a>' +
+      '<a class="btn ghost" href="#/about">عن المطوّر</a></div></div></section>' +
+      '<section class="about"><h2>إزاي تستخدمه</h2><ol>' +
       '<li>افتح المادة من الكروت فوق.</li>' +
       '<li>راجع الفصول من تبويب «المذاكرة» — تعريفات الفصل، بعدها الشرح والجداول، وفي الآخر «لازم تفتكرها» وأسئلة متوقعة.</li>' +
       '<li>من تبويب «الأسئلة» تختار تدريب أو اختبار موقوت، والأسئلة بتيجي بترتيب عشوائي كل مرة.</li>' +
       '<li>الغلط بيظهرلك الإجابة الصح ومعاها السبب، وأفضل نتيجة بتتحفظ على جهازك.</li>' +
-      '</ul></div></section>' +
-      '</div>';
+      '</ol><p class="note">الموقع مجاني بالكامل، ومحتاجش تسجيل ولا حساب.</p></section>' +
+      '</div></main></div>';
     window.scrollTo(0, 0);
+    var gi = document.getElementById('gq');
+    if (gi) gi.onkeydown = function (e) {
+      if (e.key === 'Enter' && gi.value.trim()) location.hash = '#/search/' + encodeURIComponent(gi.value.trim());
+    };
   }
 
   /* ---------- subject ---------- */
@@ -172,22 +220,30 @@
           '<span class="chev">‹</span></a>';
       }).join('');
     }
-    app.innerHTML = '<div class="wrap">' + header() +
-      '<div class="crumbs"><a href="#/">الرئيسية</a><span>/</span><span>' + esc(s.title) + '</span></div>' +
-      '<section class="hero"><div class="hero-txt">' +
-      '<p class="kicker">' + esc(s.code || 'مادة') + '</p>' +
-      '<h1>' + esc(s.title) + '</h1>' +
-      (c && c.intro ? '<p class="lead">' + esc(c.intro) + '</p>' : '<p class="lead">' + esc(s.sub || '') + '</p>') +
-      '</div></section>' +
-      '<div class="tabs">' +
-      '<a class="tab ' + (tab === 'q' ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
-      '<a class="tab ' + (tab === 'q' ? 'on' : '') + '" href="#/s/' + id + '/q">الأسئلة</a>' +
+    var chs = c ? (c.chapters || []).length : 0, qs = c ? countQ(c) : 0;
+    app.innerHTML = header() +
+      '<div class="app-shell"><main><div class="wrap">' +
+      '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span><span>' + esc(s.title) + '</span></nav>' +
+      '<header class="subj-head"><h1>' + esc(s.title) + '</h1>' +
+      '<p class="card-en">' + esc(s.code || '') + '</p>' +
+      '<div class="chips">' +
+      (chs ? '<span class="chip">' + chs + ' فصل</span>' : '') +
+      (qs ? '<span class="chip">' + qs + ' سؤال</span>' : '') +
+      (c && c.intro ? '<span class="chip">ملخص + بنك أسئلة</span>' : '') +
       '</div>' +
-      '<div class="cta-row">' +
+      '<div class="quiz-cta">' +
       '<a class="btn" href="#/s/' + id + '/q">ابدأ الأسئلة</a>' +
+      '<a class="btn ghost" href="#/s/' + id + '">المذاكرة</a>' +
       '<a class="btn ghost" href="#/flash">فلاش كارد</a>' +
       '<a class="btn ghost" href="#/mock">امتحان بالوقت</a>' +
-      '</div>' + body + '</div>';
+      '</div></header>' +
+      '<nav class="tabs">' +
+      '<a class="tab ' + (tab === 'q' ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
+      '<a class="tab ' + (tab === 'q' ? 'on' : '') + '" href="#/s/' + id + '/q">الأسئلة</a>' +
+      '</nav>' +
+      '<section class="tab-body">' +
+      (c && c.intro ? '<p class="lead">' + esc(c.intro) + '</p>' : '<p class="lead">' + esc(s.sub || '') + '</p>') +
+      body + '</section></div></main></div>';
     window.scrollTo(0, 0);
   }
 
@@ -230,11 +286,15 @@
       (prev ? '<a class="btn ghost" href="#/s/' + id + '/c/' + prev.id + '">› الفصل اللي قبله</a>' : '<span></span>') +
       '</div>';
 
-    app.innerHTML = '<div class="wrap">' + header() +
-      '<div class="crumbs"><a href="#/">الرئيسية</a><span>/</span><a href="#/s/' + id + '">' + esc(s.title) + '</a><span>/</span><span>الفصل</span></div>' +
-      '<section class="hero"><div class="hero-txt"><p class="kicker">' + esc(s.title) + '</p>' +
-      '<h1>' + esc(ch.title) + '</h1>' + (ch.sub ? '<p class="lead">' + esc(ch.sub) + '</p>' : '') + '</div></section>' +
-      '<div class="article">' + html + nav + '</div></div>';
+    app.innerHTML = header() +
+      '<div class="app-shell"><main><div class="wrap">' +
+      '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span>' +
+      '<a href="#/s/' + id + '">' + esc(s.title) + '</a><span aria-hidden="true">‹</span><span>الفصل</span></nav>' +
+      '<header class="subj-head"><h1>' + esc(ch.title) + '</h1>' +
+      '<p class="card-en">' + esc(s.title) + '</p>' +
+      (ch.sub ? '<p class="lead">' + esc(ch.sub) + '</p>' : '') + '</header>' +
+      '<section class="tab-body"><div class="article">' + html + nav + '</div></section>' +
+      '</div></main></div>';
     window.scrollTo(0, 0);
   }
 
@@ -255,20 +315,19 @@
     var n = bank.questions.length;
     var mins = Math.max(5, Math.round(n * 0.75));
     var best = LS.get('ecd.best.' + id + '.' + bankId, null);
-    var last = LS.get('ecd.last.' + id + '.' + bankId, null);
-    app.innerHTML = '<div class="wrap narrow">' + header('<a class="back" href="#/s/' + id + '/q">رجوع</a>') +
-      '<section class="hero" style="padding:18px 0 4px"><p class="kicker">' + esc(s.title) + '</p>' +
-      '<h1 style="font-size:24px">' + esc(bank.title) + '</h1>' +
-      '<p class="lead">' + n + ' سؤال اختيار من متعدد' + (bank.desc ? ' · ' + esc(bank.desc) : '') + '</p>' +
-      (best ? '<div class="meta-row"><span class="pill">أفضل نتيجة: ' + best.score + '/' + best.total + '</span>' +
-        (last ? '<span class="pill">آخر محاولة: ' + last.score + '/' + last.total + '</span>' : '') + '</div>' : '') +
-      '</section>' +
-      '<div class="modes">' +
-      '<button class="mode" data-mode="exam"><b>اختبار موقوت</b><span>' + n + ' سؤال في ' + mins + ' دقيقة، التصحيح في الآخر زي الامتحان</span></button>' +
-      '<button class="mode" data-mode="practice"><b>تدريب</b><span>من غير وقت، والتصحيح فورًا بعد كل سؤال مع السبب</span></button>' +
-      '</div></div>';
+    app.innerHTML = header() +
+      '<div class="app-shell"><main><div class="wrap narrow">' +
+      '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span>' +
+      '<a href="#/s/' + id + '/q">' + esc(s.title) + '</a><span aria-hidden="true">‹</span><span>اختبار</span></nav>' +
+      '<h1>' + esc(bank.title) + '</h1>' +
+      '<p class="lead">' + n + ' سؤال اختيار من متعدد' + (bank.desc ? ' · ' + esc(bank.desc) : '') +
+      (best ? ' · أفضل نتيجة: ' + best.score + '/' + best.total : '') + '</p>' +
+      '<div class="size-row">' +
+      '<button class="btn" data-mode="practice">تدريب فوري</button>' +
+      '<button class="btn ghost" data-mode="exam">اختبار موقوت (' + mins + ' دقيقة)</button>' +
+      '</div></div></main></div>';
     window.scrollTo(0, 0);
-    Array.prototype.forEach.call(document.querySelectorAll('.mode'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
       b.onclick = function () { startQuiz(id, bank, b.getAttribute('data-mode'), mins); };
     });
   }
@@ -281,9 +340,9 @@
 
     function headerHtml(sub) {
       return header('<a class="back" href="#/s/' + id + '/q">خروج</a>') +
-        '<div class="qz-top"><div><div class="kicker">' + esc(s.title) + '</div>' +
-        '<div class="qz-title">' + esc(bank.title) + ' — ' + (mode === 'exam' ? 'اختبار موقوت' : 'تدريب') + '</div></div>' +
-        (mode === 'exam' ? '<div class="timer" id="timer">' + fmtTime((st.ends - Date.now()) / 1000) + '</div>' : '') +
+        '<div class="q-top"><a href="#/s/' + id + '/q">‹ خروج</a>' +
+        '<span>' + esc(bank.title) + ' · ' + (mode === 'exam' ? 'اختبار موقوت' : 'تدريب') + '</span>' +
+        (mode === 'exam' ? '<span class="timer" id="timer">' + fmtTime((st.ends - Date.now()) / 1000) + '</span>' : '') +
         '</div>' + sub;
     }
     function dots() {
@@ -299,18 +358,17 @@
       var q = qs[st.i], picked = st.pick;
       var opts = q.o.map(function (o, oi) {
         var cls = 'opt';
-        if (picked !== null) { if (oi === q.a) cls += ' right'; else if (oi === picked) cls += ' wrong'; }
+        if (picked !== null) { if (oi === q.a) cls += ' ok'; else if (oi === picked) cls += ' bad'; }
         return '<button class="' + cls + '" ' + (picked !== null ? 'disabled' : '') + ' data-o="' + oi + '">' +
-          '<span class="on">' + (picked !== null && oi === q.a ? '✓' : picked !== null && oi === picked ? '✕' : (oi + 1)) + '</span>' +
-          '<span>' + esc(o) + '</span></button>';
+          esc(o) + (picked !== null && oi === q.a ? ' ✓' : picked !== null && oi === picked ? ' ✕' : '') + '</button>';
       }).join('');
       var why = picked !== null && q.why ? '<div class="why"><b>ليه:</b> ' + esc(q.why) + '</div>' : '';
-      root.innerHTML = '<div class="wrap narrow">' + headerHtml('<div class="bar"><i style="width:' + Math.round(st.i / qs.length * 100) + '%"></i></div>') +
-        '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + '</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' + why +
-        '<div class="qfoot"><span class="qn">صح ' + st.right + ' · غلط ' + st.wrong + '</span>' +
+      root.innerHTML = header() + '<div class="app-shell"><main><div class="wrap narrow">' + headerHtml('<div class="progress"><i style="width:' + Math.round(st.i / qs.length * 100) + '%"></i></div>') +
+        '<div class="qcard"><div class="q-top"><span>سؤال ' + (st.i + 1) + ' من ' + qs.length + '</span><span>صح ' + st.right + ' · غلط ' + st.wrong + '</span></div>' +
+        '<div class="q-head"><p class="q-text">' + esc(q.q) + '</p></div><div class="opts">' + opts + '</div>' + why +
+        '<div class="cta-line">' +
         (picked !== null ? '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'النتيجة' : 'السؤال اللي بعده') + '</button>' : '') +
-        '</div></div></div>';
+        '</div></div></div></main></div>';
       window.scrollTo(0, 0);
       Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
         b.onclick = function () {
@@ -330,16 +388,14 @@
     function drawExam() {
       var q = qs[st.i], picked = st.answers[st.i];
       var opts = q.o.map(function (o, oi) {
-        return '<button class="opt' + (picked === oi ? ' sel' : '') + '" data-o="' + oi + '">' +
-          '<span class="on">' + (oi + 1) + '</span><span>' + esc(o) + '</span></button>';
+        return '<button class="opt' + (picked === oi ? ' sel' : '') + '" data-o="' + oi + '">' + esc(o) + '</button>';
       }).join('');
-      root.innerHTML = '<div class="wrap narrow">' + headerHtml(dots()) +
-        '<div class="qcard"><div class="qn">سؤال ' + (st.i + 1) + ' من ' + qs.length + ' · كل سؤال درجة</div>' +
-        '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' +
-        '<div class="qfoot"><button class="btn ghost" id="prevBtn"' + (st.i === 0 ? ' disabled' : '') + '>السابق</button>' +
-        '<span class="qn">متجاوب: ' + Object.keys(st.answers).length + ' من ' + qs.length + '</span>' +
+      root.innerHTML = header() + '<div class="app-shell"><main><div class="wrap narrow">' + headerHtml(dots()) +
+        '<div class="qcard"><div class="q-top"><span>سؤال ' + (st.i + 1) + ' من ' + qs.length + '</span><span>متجاوب: ' + Object.keys(st.answers).length + ' من ' + qs.length + '</span></div>' +
+        '<div class="q-head"><p class="q-text">' + esc(q.q) + '</p></div><div class="opts">' + opts + '</div>' +
+        '<div class="cta-line"><button class="btn ghost" id="prevBtn"' + (st.i === 0 ? ' disabled' : '') + '>السابق</button>' +
         '<button class="btn" id="nextBtn">' + (st.i === qs.length - 1 ? 'تسليم' : 'التالي') + '</button>' +
-        '</div></div></div>';
+        '</div></div></div></main></div>';
       window.scrollTo(0, 0);
       Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
         b.onclick = function () { st.answers[st.i] = +b.getAttribute('data-o'); drawExam(); };
@@ -384,7 +440,7 @@
           (ok ? '' : '<div class="rev-a">الصح: ' + esc(q.o[q.a]) + '</div>' +
             (q.why ? '<div class="rev-w">' + esc(q.why) + '</div>' : '')) + '</div>';
       }).join('');
-      root.innerHTML = '<div class="wrap narrow">' + header('<a class="back" href="#/s/' + id + '/q">رجوع</a>') +
+      root.innerHTML = header() + '<div class="app-shell"><main><div class="wrap narrow">' +
         '<div class="qcard" style="margin-top:18px"><div class="score">' +
         '<div class="big">' + correct + '<span class="of">/' + total + '</span></div>' +
         '<div class="lbl">' + pct + '% · ' + (mode === 'exam' ? 'الوقت المستخدم ' + fmtTime(used) : 'وضع تدريب') + '</div>' +
@@ -395,7 +451,7 @@
         (window.ECD && window.ECD.share ? '<button class="btn ghost" id="shareBtn">شارك نتيجتك</button>' : '') +
         '<a class="btn ghost" href="#/s/' + id + '/q">بنوك تانية</a>' +
         '<a class="btn ghost" href="#/s/' + id + '">المذاكرة</a></div></div>' +
-        '<h2 class="rev-h">مراجعة الإجابات</h2>' + review + '</div>';
+        '<h2 class="rev-h">مراجعة الإجابات</h2>' + review + '</div></main></div>';
       window.scrollTo(0, 0);
       document.getElementById('again').onclick = function () { renderBank(id, bank.id); };
       var sb = document.getElementById('shareBtn');
@@ -432,8 +488,10 @@
     }
     notFound();
   }
-  window.ECD = { S: S, content: content, subj: subj_, header: header, esc: esc, app: app, LS: LS,
+  window.ECD = { S: S, content: content, subj: subj_, header: header, footer: footer, esc: esc, app: app, LS: LS,
     countQ: countQ, shuffle: shuffle, fmtTime: fmtTime, notFound: notFound };
+  var _route = route;
+  route = function () { _route(); ensureChrome(); };
   window.addEventListener('hashchange', route);
   route();
 })();
