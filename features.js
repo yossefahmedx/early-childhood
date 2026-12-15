@@ -29,11 +29,15 @@
   function hash(s) { s = String(s); var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h).toString(36); }
   function qkey(subj, bank, q) { return subj + '|' + bank + '|' + hash(q.q); }
   function allQ() {
-    var out = [];
+    var out = [], seen = {};
     S.forEach(function (s) {
       var c = content(s.id); if (!c) return;
       (c.banks || []).forEach(function (b) {
-        (b.questions || []).forEach(function (q) { out.push({ subj: s.id, subjTitle: s.title, bank: b.id, bankTitle: b.title, q: q }); });
+        (b.questions || []).forEach(function (q) {
+          var k = String(q.q).replace(/[\s\u0640]+/g, ' ').replace(/[أإآ]/g, 'ا').trim();
+          if (seen[k]) return; seen[k] = 1;
+          out.push({ subj: s.id, subjTitle: s.title, bank: b.id, bankTitle: b.title, q: q });
+        });
       });
     });
     return out;
