@@ -356,3 +356,6 @@ html{scroll-padding-top:74px}
 
 .topbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 0 var(--line),0 6px 14px rgba(20,20,30,.04)}
 [data-theme=dark] .topbar{box-shadow:0 1px 0 var(--line),0 6px 14px rgba(0,0,0,.35)}
+
+.card-tag{min-height:2.9em}
+@media (max-width:640px){.card-tag{min-height:0}}
