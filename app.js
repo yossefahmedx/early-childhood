@@ -160,7 +160,7 @@
       '<nav class="crumbs"><a href="#/">الرئيسية</a><span aria-hidden="true">‹</span><span>عن المطوّر</span></nav>' +
       '<header class="about-hero"><div><p class="kicker">Syntax Development</p><h1>يوسف أحمد</h1>' +
       '<p class="card-en">Youssef Ahmed</p></div></header>' +
-      '<p class="lead">مطوّر وصانع محتوى رقمي. بصمّم وببرمج حلول عملية من الفكرة للتنفيذ، وهدفي تكون كل حاجة بسيطة وسريعة وآمنة. الموقع ده اتعمل لمساعدة طلبة كلية الطفولة المبكرة في مراجعة الترم الأول.</p>' +
+      '<p class="lead">مطوّر وصانع محتوى رقمي. بصمّم وببرمج حلول عملية من الفكرة للتنفيذ، وهدفي تكون كل حاجة بسيطة وسريعة وآمنة. الموقع ده اتعمل لمساعدة طلبة كلية الطفولة المبكرة — الفرقة التانية، في مراجعة الترم الأول.</p>' +
       '<h2 class="sec-title">بعمل إيه؟</h2>' +
       '<section class="svc-grid">' + svc + '</section>' +
       '<section class="contact"><h2>للتواصل</h2>' +
@@ -315,7 +315,7 @@
       '<header class="hero"><div class="hero-txt">' +
       '<p class="kicker">مجاني · من غير تسجيل · يشتغل على الموبايل</p>' +
       '<h1>ملخصات وأسئلة الترم الأول</h1>' +
-      '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة الأولى.</p>' +
+      '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة التانية.</p>' +
       resume + '</div><img class="hero-art" src="hero-art.svg" alt="رسمة طالب بيذاكر" width="300" height="225" loading="lazy"></header>' +
       toolLinks() +
       '<section class="gsearch"><div class="search"><input id="gq" type="search" placeholder="ابحث في الفصول والتعريفات والأسئلة…" aria-label="بحث" /></div></section>' +
