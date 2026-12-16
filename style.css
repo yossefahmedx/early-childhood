@@ -384,7 +384,7 @@ html{scroll-padding-top:74px}
 
 /* ===== زرار «اسمع» — قراءة الشرح بصوت عربي ===== */
 .xch>summary{flex-wrap:wrap}
-.listen-bar{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.listen-bar{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;margin-inline-start:auto;min-width:120px}
 .listen-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 13px;border-radius:999px;line-height:1.1;cursor:pointer;transition:background .16s,color .16s,transform .12s,border-color .16s}
 .listen-btn .lb-ic-wrap{display:inline-flex;width:16px;height:16px}
 .listen-btn .lb-ic{width:16px;height:16px;display:block}
@@ -408,3 +408,10 @@ html{scroll-padding-top:74px}
 .chan-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:#1fa855;color:#fff;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:12px;white-space:nowrap}
 @media (max-width:480px){.chan-card{padding:12px 14px;gap:12px}.chan-logo{width:48px;height:48px;border-radius:14px}.chan-meta strong{font-size:15px}.chan-meta span{font-size:12.5px}.chan-btn{padding:8px 13px;font-size:13.5px}}
 @media (max-width:360px){.chan-meta span{display:none}}
+.lb-foot{display:none;align-items:center;gap:7px}
+.listen-bar.playing .lb-foot{display:flex}
+.lb-prog{flex:1;height:3px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);overflow:hidden}
+.lb-time{font-size:11px;font-weight:600;letter-spacing:.2px;white-space:nowrap;direction:ltr;opacity:.9;display:none}
+.listen-btn.on .lb-time{display:inline}
+.lb-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s linear}
+@media (prefers-reduced-motion:reduce){.lb-prog i{transition:none}}
