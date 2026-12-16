@@ -11,7 +11,11 @@
     'personality/c2': 'media/personality-c2.mp3',
     'personality/c3': 'media/personality-c3.mp3',
     'personality/c4': 'media/personality-c4.mp3',
-    'personality/c5': 'media/personality-c5.mp3'
+    'personality/c5': 'media/personality-c5.mp3',
+    'ethics/c1': 'media/ethics-c1.mp3',
+    'ethics/c2': 'media/ethics-c2.mp3',
+    'ethics/c3': 'media/ethics-c3.mp3',
+    'ethics/c4': 'media/ethics-c4.mp3'
   };
   var FIELDS = ['def', 'why', 'how', 'types', 'diff'];
 
