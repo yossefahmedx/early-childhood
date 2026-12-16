@@ -381,3 +381,18 @@ html{scroll-padding-top:74px}
 .xk{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12.5px;margin-inline-end:4px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
 .xk-why{background:#fdece4;color:#c2410c}.xk-how{background:#e5f4ec;color:#1f8a5b}.xk-diff{background:#fff3cd;color:#8a6d00}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr)}.tabs .tab{text-align:center;padding-inline:6px}
+
+/* ===== زرار «اسمع» — قراءة الشرح بصوت عربي ===== */
+.xch>summary{flex-wrap:wrap}
+.listen-bar{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.listen-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 13px;border-radius:999px;line-height:1.1;cursor:pointer;transition:background .16s,color .16s,transform .12s,border-color .16s}
+.listen-btn .lb-ic-wrap{display:inline-flex;width:16px;height:16px}
+.listen-btn .lb-ic{width:16px;height:16px;display:block}
+.listen-btn .lb-txt{white-space:nowrap}
+.listen-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.listen-btn:active{transform:scale(.96)}
+.listen-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.listen-btn.on .lb-ic{animation:lbPulse 1.4s ease-in-out infinite}
+@keyframes lbPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.listen-btn.on .lb-ic{animation:none}.listen-btn{transition:none}}
+@media (max-width:420px){.xch>summary{gap:8px}.listen-btn{font-size:13px;padding:6px 11px}}
