@@ -6,7 +6,12 @@
   /* الفصول اللي ليها صوت مسجّل: '<المادة>/<الفصل>' -> مسار الملف */
   var AUDIO_MAP = {
     'play/c1': 'media/play-c1.mp3',
-    'behavior/c1': 'media/behavior-c1.mp3'
+    'behavior/c1': 'media/behavior-c1.mp3',
+    'personality/c1': 'media/personality-c1.mp3',
+    'personality/c2': 'media/personality-c2.mp3',
+    'personality/c3': 'media/personality-c3.mp3',
+    'personality/c4': 'media/personality-c4.mp3',
+    'personality/c5': 'media/personality-c5.mp3'
   };
   var FIELDS = ['def', 'why', 'how', 'types', 'diff'];
 
