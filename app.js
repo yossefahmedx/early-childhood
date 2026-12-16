@@ -3,6 +3,16 @@
   var S = window.SUBJECTS || [];
   var CONTENT = window.CONTENT = window.CONTENT || {};
   var app = document.getElementById('app');
+  var CHANNEL_URL = 'https://whatsapp.com/channel/0029VbEeFO2CxoAq1nbxPL0E';
+  var WA_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.42 1.27 4.86L2 22l5.32-1.32a9.9 9.9 0 0 0 4.72 1.2h.01c5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.77.79-3.02-.2-.31a8.15 8.15 0 0 1-1.25-4.35c0-4.51 3.67-8.18 8.19-8.18 2.19 0 4.24.85 5.79 2.4a8.13 8.13 0 0 1 2.4 5.79c0 4.51-3.67 8.22-8.13 8.22zm4.49-6.13c-.25-.13-1.46-.72-1.69-.8-.23-.09-.4-.13-.56.13-.17.25-.65.8-.79.96-.15.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.6c.12.17 1.75 2.67 4.23 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.48-.6 1.69-1.19.21-.58.21-1.08.15-1.19-.06-.1-.23-.17-.48-.29z"/></svg>';
+  function channelCard() {
+    return '<a class="chan-card" href="' + CHANNEL_URL + '" target="_blank" rel="noopener noreferrer" aria-label="اشترك في قناة ملخصات كلية تربية (تدخل مبكر) على واتساب">' +
+      '<img class="chan-logo" src="channel.jpg" alt="" width="56" height="56" loading="lazy">' +
+      '<span class="chan-meta"><strong>قناة ملخصات كلية تربية</strong>' +
+      '<span>تدخل مبكر — فرقة تانية · اشترك ليوصلك كل ملخص جديد</span></span>' +
+      '<span class="chan-btn">' + WA_ICON + ' اشترك</span></a>';
+  }
+
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -114,6 +124,7 @@
       '<p class="foot-line"><bdi>يوسف أحمد</bdi> · <bdi dir="ltr">Youssef Ahmed</bdi></p>' +
       '<p class="foot-line"><bdi dir="ltr">01067121687</bdi> · واتساب فقط — لا مكالمات</p>' +
       '<p class="foot-line">عندك سؤال أو ملاحظة؟ <a class="foot-link" href="https://wa.me/201067121687" target="_blank" rel="noopener noreferrer">كلمني على واتساب</a></p>' +
+      '<p class="foot-line"><a class="foot-link" href="' + CHANNEL_URL + '" target="_blank" rel="noopener noreferrer">قناة الملخصات على واتساب</a></p>' +
       '<p class="foot-line"><a class="foot-link" href="#/about">عن المطوّر</a></p>' +
       '</footer>';
   }
@@ -317,6 +328,7 @@
       '<h1>ملخصات وأسئلة الترم الأول</h1>' +
       '<p class="lead">كل مادة في صفحة لوحدها: الفصول مرتبة ومبسطة للمذاكرة، وبنك أسئلة اختيار من متعدد محلول بتصحيح فوري، واختبار موقوت زي الامتحان. كلية الطفولة المبكرة — الفرقة التانية.</p>' +
       resume + '</div><img class="hero-art" src="hero-art.svg" alt="رسمة طالب بيذاكر" width="300" height="225" loading="lazy"></header>' +
+      channelCard() +
       toolLinks() +
       '<section class="gsearch"><div class="search"><input id="gq" type="search" placeholder="ابحث في الفصول والتعريفات والأسئلة…" aria-label="بحث" /></div></section>' +
       promoSection() + streakSection() +
