@@ -1,4 +1,4 @@
-const CACHE = 'ecd-v21';
+const CACHE = 'ecd-v22';
 /* الكاش المسبق للـHTML/CSS/JS بس — ملفات الصوت الكبيرة بتتخزن عند الطلب (runtime cache) */
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'features.js', 'listen.js', 'channel.jpg', 'manifest.webmanifest',
