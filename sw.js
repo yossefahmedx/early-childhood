@@ -1,10 +1,10 @@
-const CACHE = 'ecd-v7';
+const CACHE = 'ecd-v13';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'features.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon.svg', 'apple-touch-icon.png', 'maskable-512.png',
   'favicon-32.png', 'favicon-16.png', 'data/subjects.js',
   'data/play.js', 'data/behavior.js', 'data/personality.js', 'data/ethics.js',
-  'data/socio.js', 'data/materials.js', 'data/diseases.js', 'data/counseling.js', 'data/explain.js', 'data/explain-play.js'
+  'data/socio.js', 'data/materials.js', 'data/diseases.js', 'data/counseling.js', 'data/explain.js', 'data/explain-behavior.js', 'data/explain-counseling.js', 'data/explain-diseases.js', 'data/explain-ethics.js', 'data/explain-materials.js', 'data/explain-personality.js', 'data/explain-play.js', 'data/explain-socio.js'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(
