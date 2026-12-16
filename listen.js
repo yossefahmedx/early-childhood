@@ -19,7 +19,19 @@
     'socio/c1': 'media/socio-c1.mp3',
     'socio/c2': 'media/socio-c2.mp3',
     'materials/c1': 'media/materials-c1.mp3',
-    'materials/c2': 'media/materials-c2.mp3'
+    'materials/c2': 'media/materials-c2.mp3',
+    'diseases/c1': 'media/diseases-c1.mp3',
+    'diseases/c2': 'media/diseases-c2.mp3',
+    'diseases/c3': 'media/diseases-c3.mp3',
+    'diseases/c4': 'media/diseases-c4.mp3',
+    'diseases/c5': 'media/diseases-c5.mp3',
+    'diseases/c6': 'media/diseases-c6.mp3',
+    'diseases/c7': 'media/diseases-c7.mp3',
+    'diseases/c8': 'media/diseases-c8.mp3',
+    'diseases/c9': 'media/diseases-c9.mp3',
+    'counseling/c1': 'media/counseling-c1.mp3',
+    'counseling/c2': 'media/counseling-c2.mp3',
+    'counseling/c3': 'media/counseling-c3.mp3'
   };
   var FIELDS = ['def', 'why', 'how', 'types', 'diff'];
 
