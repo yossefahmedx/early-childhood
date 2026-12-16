@@ -15,7 +15,11 @@
     'ethics/c1': 'media/ethics-c1.mp3',
     'ethics/c2': 'media/ethics-c2.mp3',
     'ethics/c3': 'media/ethics-c3.mp3',
-    'ethics/c4': 'media/ethics-c4.mp3'
+    'ethics/c4': 'media/ethics-c4.mp3',
+    'socio/c1': 'media/socio-c1.mp3',
+    'socio/c2': 'media/socio-c2.mp3',
+    'materials/c1': 'media/materials-c1.mp3',
+    'materials/c2': 'media/materials-c2.mp3'
   };
   var FIELDS = ['def', 'why', 'how', 'types', 'diff'];
 
