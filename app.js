@@ -345,12 +345,29 @@
   }
 
   /* ---------- subject ---------- */
+  function explainBody(id, c) {
+    var ex = (window.EXPLAIN && window.EXPLAIN[id]) || {};
+    var L = [['def', 'التعريف'], ['why', 'ليه؟'], ['how', 'إزاي؟'], ['types', 'الأنواع'], ['diff', 'فرق مهم']];
+    return (c.chapters || []).map(function (ch) {
+      var pts = ex[ch.id];
+      if (!pts) return '';
+      return '<details class="xch"><summary>' + esc(ch.title) + '<small>' + pts.length + ' نقطة</small></summary>' +
+        pts.map(function (p) {
+          return '<div class="xpt"><h3>' + esc(p.t) + '</h3>' + L.map(function (l) {
+            return p[l[0]] ? '<p class="xl"><b class="xk xk-' + l[0] + '">' + l[1] + '</b> ' + esc(p[l[0]]) + '</p>' : '';
+          }).join('') + '</div>';
+        }).join('') + '</details>';
+    }).join('');
+  }
+
   function renderSubject(id, tab) {
     var s = subj_(id); if (!s) return notFound();
     var c = content(id);
     var body;
     if (!c) {
       body = '<div class="panel"><p>المادة دي لسه بتتجهز. ارجعلي بعد شوية.</p></div>';
+    } else if (tab === 'e') {
+      body = explainBody(id, c);
     } else if (tab === 'q') {
       body = (c.banks || []).map(function (b) {
         var best = LS.get('ecd.best.' + id + '.' + b.id, null);
@@ -387,7 +404,8 @@
       '<a class="btn ghost" href="#/mock">امتحان بالوقت</a>' +
       '</div></header>' +
       '<nav class="tabs">' +
-      '<a class="tab ' + (tab === 'q' ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
+      '<a class="tab ' + (tab ? '' : 'on') + '" href="#/s/' + id + '">المذاكرة</a>' +
+      (window.EXPLAIN && window.EXPLAIN[id] ? '<a class="tab ' + (tab === 'e' ? 'on' : '') + '" href="#/s/' + id + '/e">الشرح</a>' : '') +
       '<a class="tab ' + (tab === 'q' ? 'on' : '') + '" href="#/s/' + id + '/q">الأسئلة</a>' +
       '</nav>' +
       '<section class="tab-body">' +
@@ -631,6 +649,7 @@
         if (parts[2] === 'c' && parts[3]) return renderChapter(id, parts[3]);
         if (parts[2] === 'q' && parts[3]) return renderBank(id, parts[3]);
         if (parts[2] === 'q') return renderSubject(id, 'q');
+        if (parts[2] === 'e') return renderSubject(id, 'e');
         renderSubject(id, '');
       });
       return;

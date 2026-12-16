@@ -371,3 +371,13 @@ html{scroll-padding-top:74px}
 .vid-close:hover{border-color:var(--accent);color:var(--accent)}
 .vid-box video{display:block;width:100%;max-height:70vh;border-radius:12px;background:#000}
 @media (min-width:900px){.vid-box{max-width:520px}}
+
+.xch{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
+.xch>summary{cursor:pointer;padding:14px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.xch>summary small{color:var(--mute);font-weight:400;font-size:13px}
+.xpt{border-top:1px solid var(--line);padding:12px 0}
+.xpt h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
+.xl{margin:5px 0;line-height:1.8;font-size:15px}
+.xk{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12.5px;margin-inline-end:4px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.xk-why{background:#fdece4;color:#c2410c}.xk-how{background:#e5f4ec;color:#1f8a5b}.xk-diff{background:#fff3cd;color:#8a6d00}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}.tabs .tab{text-align:center;padding-inline:6px}
