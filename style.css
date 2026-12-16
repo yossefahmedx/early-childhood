@@ -384,7 +384,7 @@ html{scroll-padding-top:74px}
 
 /* ===== زرار «اسمع» — قراءة الشرح بصوت عربي ===== */
 .xch>summary{flex-wrap:wrap}
-.listen-bar{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;margin-inline-start:auto;min-width:120px}
+.listen-bar{display:inline-flex;align-items:center;margin-inline-start:auto}
 .listen-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);font-weight:700;font-size:13.5px;padding:6px 13px;border-radius:999px;line-height:1.1;cursor:pointer;transition:background .16s,color .16s,transform .12s,border-color .16s}
 .listen-btn .lb-ic-wrap{display:inline-flex;width:16px;height:16px}
 .listen-btn .lb-ic{width:16px;height:16px;display:block}
@@ -396,6 +396,24 @@ html{scroll-padding-top:74px}
 @keyframes lbPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.75}}
 @media (prefers-reduced-motion:reduce){.listen-btn.on .lb-ic{animation:none}.listen-btn{transition:none}}
 @media (max-width:420px){.xch>summary{gap:8px}.listen-btn{font-size:13px;padding:6px 11px}}
+
+/* ===== مشغّل الصوت: شريط سحب + ١٠ ثواني ===== */
+.lb-player{display:none;align-items:center;gap:8px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.lb-player.on{display:flex}
+.lb-skip{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:32px;min-width:38px;padding:0 7px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;line-height:1}
+.lb-skip b{font-weight:800;font-size:11px}
+.lb-skip:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.lb-skip:active{transform:scale(.96)}
+.lb-range{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:22px;background:transparent;cursor:pointer;--pct:0%}
+.lb-range:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.lb-range::-webkit-slider-runnable-track{height:5px;border-radius:999px;background:linear-gradient(to left,var(--accent) var(--pct),color-mix(in srgb,var(--accent) 20%,transparent) var(--pct))}
+.lb-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 4px rgba(20,20,30,.25)}
+.lb-range::-moz-range-track{height:5px;border-radius:999px;background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.lb-range::-moz-range-progress{height:5px;border-radius:999px;background:var(--accent)}
+.lb-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 4px rgba(20,20,30,.25)}
+.lb-times{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-cur{color:var(--accent)}
+@media (max-width:420px){.lb-player{gap:6px}.lb-times{font-size:11px}.lb-skip{min-width:34px;padding:0 5px}}
 
 /* ===== كارت قناة الواتساب ===== */
 .chan-card{display:flex;align-items:center;gap:14px;margin:14px 0 6px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
