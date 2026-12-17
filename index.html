@@ -5043,13 +5043,20 @@ window.EXPLAIN.socio.c2 = [
     if (done > total) done = total;
     var left = total - done;
     var ex = LS.get('ecd.examdate', '');
-    var dnum = null;
+    var daysLong = '', daysShort = '';
     if (ex) {
       var d = Math.ceil((new Date(ex + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
-      if (d >= 0) dnum = d;
+      if (d > 0) {
+        daysLong = 'باقي ' + (d === 1 ? '<strong>يوم</strong>' : d === 2 ? '<strong>يومين</strong>' : '<strong>' + d + '</strong> ' + (d <= 10 ? 'أيام' : 'يوم')) + ' على بداية الامتحانات';
+        daysShort = 'باقي ' + daysPhrase(d);
+      } else if (d === 0) {
+        daysLong = '<strong>الامتحان النهارده</strong>';
+        daysShort = 'الامتحان النهارده';
+      } else {
+        daysLong = 'الامتحان بدأ من <strong>' + daysPhrase(-d) + '</strong>';
+        daysShort = 'بدأ من ' + daysPhrase(-d);
+      }
     }
-    var daysLong = dnum === null ? '' : 'باقي ' + (dnum === 1 ? '<strong>يوم</strong>' : dnum === 2 ? '<strong>يومين</strong>' : '<strong>' + dnum + '</strong> ' + (dnum <= 10 ? 'أيام' : 'يوم')) + ' على بداية الامتحانات';
-    var daysShort = dnum === null ? '' : 'باقي ' + daysPhrase(dnum);
     var FLAME = FLAME_SVG;
     var CAL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
     var plan = '<a class="plan" href="#/daily"><div class="plan-top"><strong>خطتك النهارده: ' +
