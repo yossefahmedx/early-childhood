@@ -6632,7 +6632,7 @@ window.EXPLAIN.socio.c2 = [
     return fbP;
   }
 
-  var st = { user: null, ready: false, busy: false, again: false, msg: '', err: '', errCode: '', view: '', pending: 0, photo: '', custom: '', customSmall: '', google: '' };
+  var st = { user: null, ready: false, busy: false, again: false, msg: '', err: '', errCode: '', view: '', pending: 0, photo: '', custom: '', customSmall: '', google: '', pendingPhoto: '', pendingSmall: '' };
 
   /* ---------- التقدم على الجهاز ---------- */
   function snapshot() {
@@ -7113,43 +7113,47 @@ window.EXPLAIN.socio.c2 = [
   }
   function avatarEditor(u) {
     var ph = effPhoto();
+    var shown = st.pendingPhoto || ph;
     var letter = esc(String(u.displayName || u.email || '؟').slice(0, 1));
-    var src = st.custom ? 'صورتك اللي اخترتها' : (st.google ? 'صورة جوجل (الافتراضية)' : 'أول حرف من اسمك');
+    var src = st.pendingPhoto ? 'الصورة اللي اخترتها (لسه محفظتش)' : (st.custom ? 'صورتك اللي اخترتها' : (st.google ? 'صورة جوجل (الافتراضية)' : 'أول حرف من اسمك'));
     var side = u.emailVerified
       ? '<input type="file" id="avFile" accept="image/*" style="display:none">' +
         '<button class="btn soft" id="avPick" type="button">' + (ph ? 'غيّر الصورة' : 'اختار صورة') + '</button>' +
-        '<button class="btn" id="avSave" type="button" disabled>حفظ الصورة</button>' +
+        '<button class="btn" id="avSave" type="button"' + (st.pendingPhoto ? '' : ' disabled') + '>حفظ الصورة</button>' +
         (st.custom ? '<button class="btn ghost" id="avDel" type="button">شيل صورتي</button>' : '') +
         '<p class="hint"><b>المعروض دلوقتي: ' + src + '.</b> ' +
         'صورتك اللي تختارها بتغلب صورة جوجل دايماً. لو شيلتها، بنرجع لصورة جوجل لو موجودة، ولو مفيش بنعرض أول حرف من اسمك. ' +
         'بتتقصّ مربع وتتصغّر: 320 بكسل لصفحة حسابك و128 بكسل لصف الترتيب (كل واحدة أقل من 20 كيلوبايت)، وبتتحفظ في حسابك.</p>'
       : '<p class="hint">أكّد إيميلك الأول عشان تقدر تحط صورة.</p>';
     return '<div class="av-edit"><div class="av-prev" id="avPrev">' +
-      (ph ? '<img src="' + esc(ph) + '" alt="">' : letter) + '</div>' +
+      (shown ? '<img src="' + esc(shown) + '" alt="">' : letter) + '</div>' +
       '<div class="av-side">' + side + '</div></div>';
   }
   function wireAvatar() {
     var fileEl = document.getElementById('avFile');
     if (!fileEl) return;
-    var pending = '', pendingSmall = '';
     document.getElementById('avPick').onclick = function () { fileEl.click(); };
     fileEl.onchange = function () {
       var f = fileEl.files && fileEl.files[0];
       if (!f) return;
       openCropper(f, function (data, small) {
-        pending = data; pendingSmall = small;
-        document.getElementById('avPrev').innerHTML = '<img src="' + data + '" alt="">';
-        document.getElementById('avSave').disabled = false;
+        if (!data || data.length < 100) {
+          st.msg = ''; st.err = 'مش قادرين نجهز الصورة دي. جرّب صورة تانية من الكاميرا أو المعرض.';
+          notify(); return;
+        }
+        st.pendingPhoto = data; st.pendingSmall = small || data;
+        st.err = ''; st.msg = '';
+        notify();
       });
     };
     document.getElementById('avSave').onclick = function () {
-      if (!pending) return;
+      if (!st.pendingPhoto) { st.msg = ''; st.err = 'اختار صورة الأول، وبعد القص اضغط «حفظ الصورة».'; notify(); return; }
       if (!st.user || !st.user.emailVerified) {
         st.msg = ''; st.err = 'الصورة محفظتش: الحساب لسه مش متأكد. افتح لينك التفعيل اللي في إيميلك الأول.'; notify(); return;
       }
-      st.custom = pending; st.customSmall = pendingSmall || pending;
-      var bigLen = pending.length, smallLen = (pendingSmall || pending).length;
-      pending = ''; pendingSmall = '';
+      st.custom = st.pendingPhoto; st.customSmall = st.pendingSmall || st.pendingPhoto;
+      var bigLen = st.pendingPhoto.length;
+      st.pendingPhoto = ''; st.pendingSmall = '';
       st.err = ''; st.errCode = ''; st.msg = '';
       var btn = document.getElementById('avSave');
       if (btn) { btn.disabled = true; btn.textContent = 'بنحفظ…'; }
