@@ -5537,6 +5537,20 @@ window.EXPLAIN.socio.c2 = [
 })();
 
 </script>
+
+<style id="res-css">
+/* نتائج البحث: كارت لكل نتيجة — سطر صغير فوق (النوع + المادة) والنص تحته */
+.res{display:block;text-align:start;text-decoration:none;color:inherit;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;margin:10px 0;
+  box-shadow:var(--sh);transition:border-color .15s,transform .15s}
+.res:hover{border-color:var(--accent);transform:translateY(-1px)}
+.res-m{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.res-k{font-size:11px;font-weight:700;line-height:1.9;color:var(--accent);
+  background:rgba(79,70,229,.10);border-radius:999px;padding:1px 9px}
+.res-s{font-size:11.5px;color:var(--mute)}
+.res b{display:block;font-size:14.5px;font-weight:600;line-height:1.85;color:var(--ink)}
+[data-theme=dark] .res-k{color:#b3aeff;background:rgba(129,124,235,.18)}
+</style>
 <script>
 /* ===== features.js — أدوات المذاكرة (بحث، فلاش كارد، 10 أسئلة اليوم، أخطائي، الصعبة، نقاط الضعف، إحصائيات، امتحان تجريبي، يوم الامتحان، تثبيت التطبيق) ===== */
 (function () {
@@ -6157,13 +6171,18 @@ window.EXPLAIN.socio.c2 = [
   routes.search = function (parts) {
     var q = decodeURIComponent(parts[0] || '');
     var results = [];
-    if (q && q.length > 1) {
+    /* تطبيع عربي: الهمزات والى والة والتشكيل مش بتفرق في البحث */
+    function nrm(x) { return String(x || "").toLowerCase()
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, ""); }
+    var nq = nrm(q).trim();
+    if (nq && nq.length > 1) {
       S.forEach(function (s) {
         var c = content(s.id); if (!c) return;
         (c.chapters || []).forEach(function (ch) {
           function hit(txt, kind) {
             if (!txt) return;
-            if (String(txt).indexOf(q) !== -1) {
+            if (nrm(txt).indexOf(nq) !== -1) {
               results.push({ subj: s.title, ch: ch.title, href: '#/s/' + s.id + '/c/' + ch.id, kind: kind, txt: String(txt).slice(0, 160) });
             }
           }
@@ -6177,14 +6196,17 @@ window.EXPLAIN.socio.c2 = [
         });
         (c.banks || []).forEach(function (b) {
           (b.questions || []).forEach(function (qq) {
-            if (qq.q.indexOf(q) !== -1) results.push({ subj: s.title, ch: b.title, href: '#/s/' + s.id + '/q/' + b.id, kind: 'سؤال', txt: qq.q });
+            if (nrm(qq.q).indexOf(nq) !== -1) results.push({ subj: s.title, ch: b.title, href: '#/s/' + s.id + '/q/' + b.id, kind: 'سؤال', txt: qq.q });
           });
         });
       });
     }
     var list = results.slice(0, 50).map(function (r) {
-      return '<a class="res" href="' + r.href + '"><span class="res-k">' + esc(r.kind) + '</span>' +
-        '<b>' + esc(r.txt) + '</b><span class="res-s">' + esc(r.subj) + ' · ' + esc(r.ch) + '</span></a>';
+      return '<a class="res" href="' + r.href + '">' +
+        '<span class="res-m"><span class="res-k">' + esc(r.kind) + '</span>' +
+        '<span class="res-s">' + esc(r.subj) + ' · ' + esc(r.ch) + '</span></span>' +
+        '<b>' + esc(r.txt) + '</b></a>';
+
     }).join('');
     app.innerHTML = wrap(crumbs([['الرئيسية', '#/'], ['بحث']]) +
       '<section class="hero" style="padding:14px 0 2px"><h1 style="font-size:26px">بحث</h1></section>' +
